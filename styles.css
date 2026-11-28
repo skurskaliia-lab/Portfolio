@@ -654,7 +654,6 @@ html, body { overscroll-behavior-y: none; }
   .is-fit .contact__title { font-size: clamp(48px, 7vh, 88px); }
   .is-fit .contact__lead { max-width: 600px; }
   .is-fit .contact__list { grid-template-columns: repeat(3, auto); justify-content: start; column-gap: clamp(24px, 6vw, 56px); margin-top: clamp(16px, 3vh, 32px); }
-  .is-fit .contact__list li:last-child { grid-column: 1 / -1; }
   .is-fit .form .field:has(textarea) { min-height: 96px; }
 
   .about { grid-template-columns: 1fr; align-content: center; gap: clamp(20px, 4vh, 48px); }
@@ -667,4 +666,15 @@ html, body { overscroll-behavior-y: none; }
 @media (max-width: 640px) {
   .about { grid-template-columns: 1fr; align-items: start; }
   .about__photo { width: 100%; max-width: 360px; }
+}
+
+/* Budget select: custom chevron with the same right inset as the text */
+.field select {
+  -webkit-appearance: none; appearance: none;
+  padding-right: 48px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23a3a3a3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  background-size: 12px 8px;
+  cursor: pointer;
 }
