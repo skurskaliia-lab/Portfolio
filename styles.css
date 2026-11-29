@@ -93,6 +93,7 @@ h1, h2, h3, p, ol, ul { margin: 0; }
   overflow: hidden;
 }
 .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.avatar { transition: transform .3s cubic-bezier(.25,.8,.25,1); will-change: transform; }
 
 .hero__title {
   display: flex;
@@ -962,4 +963,5 @@ html.modal-open { overflow: hidden; }
 h1.ab-label { font-weight: 400; }
 
 /* Cursor fluid trail */
-.fluid-cursor { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9000; mix-blend-mode: screen; }
+.hero { position: relative; }
+.fluid-cursor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; mix-blend-mode: screen; }

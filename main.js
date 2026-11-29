@@ -72,6 +72,47 @@
       });
     }, { passive: true });
   }
+  /* ---------- Hero reacts to the cursor: layers drift with depth, photo tilts ---------- */
+  const heroEl = document.querySelector('.hero');
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (heroEl && fine && !reduce) {
+    // depth = how far (px) each layer drifts when the cursor reaches the edge of the screen
+    const layers = [
+      ['.avatar', 58], ['.hero__title', 34], ['.hero__bio', 22],
+      ['.hero__status', 16], ['.socials', 28],
+    ].map(([sel, d]) => [heroEl.querySelector(sel), d]).filter(([el]) => el);
+    const avatar = heroEl.querySelector('.avatar');
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const inView = () => heroEl.getBoundingClientRect().bottom > 0;
+    const frame = () => {
+      x += (tx - x) * 0.09; y += (ty - y) * 0.09;
+      const done = Math.abs(tx - x) < 0.0015 && Math.abs(ty - y) < 0.0015;
+      if (done) { x = tx; y = ty; }
+      // vertical drift is halved so the stacked rows never bump into each other
+      layers.forEach(([el, d]) => { el.style.translate = `${(-x * d).toFixed(2)}px ${(-y * d * 0.5).toFixed(2)}px`; });
+      raf = done ? 0 : requestAnimationFrame(frame);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || !inView()) return;
+      tx = e.clientX / window.innerWidth * 2 - 1;
+      ty = e.clientY / window.innerHeight * 2 - 1;
+      kick();
+      if (avatar) {
+        const r = avatar.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const k = Math.max(0, 1 - Math.hypot(dx, dy) / 700);
+        avatar.style.transform = `perspective(320px) rotateY(${(dx / 40 * k).toFixed(2)}deg) rotateX(${(-dy / 40 * k).toFixed(2)}deg)`;
+      }
+    }, { passive: true });
+    // cursor left the window: everything drifts back home
+    document.addEventListener('mouseout', e => {
+      if (e.relatedTarget) return;
+      tx = ty = 0; kick();
+      if (avatar) avatar.style.transform = '';
+    });
+  }
+
   /* Distance the track travels: from the first visible card centred to the last one centred */
   const distance = () => {
     const visible = cards.filter(c => !c.hidden);

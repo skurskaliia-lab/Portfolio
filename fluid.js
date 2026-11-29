@@ -1,8 +1,9 @@
-/* Cursor fluid trail: a small velocity field follows the pointer and is drawn
-   as an iridescent, glassy film over the page. Desktop only, no dependencies. */
+/* Cursor fluid trail inside the hero: a small velocity field follows the pointer
+   and is drawn as an iridescent, glassy film. Desktop only, no dependencies. */
 (() => {
   const mq = q => window.matchMedia(q).matches;
-  if (mq('(prefers-reduced-motion: reduce)') || mq('(hover: none)') || mq('(pointer: coarse)')) return;
+  const hero = document.querySelector('.hero');
+  if (!hero || mq('(prefers-reduced-motion: reduce)') || mq('(hover: none)') || mq('(pointer: coarse)')) return;
 
   const canvas = document.createElement('canvas');
   canvas.className = 'fluid-cursor';
@@ -10,7 +11,7 @@
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return;
   gl.getExtension('OES_texture_float_linear');
-  document.body.appendChild(canvas);
+  hero.prepend(canvas);
 
   const SIM = 256;           // velocity field resolution
   const STEP = 1000 / 120;   // fixed simulation step, ms
@@ -116,11 +117,12 @@
   let W = 0, H = 0;
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    W = window.innerWidth; H = window.innerHeight;
+    W = hero.clientWidth; H = hero.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   };
   resize();
   window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(hero);
 
   // Pointer, eased towards the real cursor; velocity in screen-fractions per second.
   const target2 = { x: 0, y: 0 }, cur = { x: 0, y: 0 }, prev = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
@@ -128,7 +130,10 @@
 
   window.addEventListener('pointermove', e => {
     if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-    target2.x = e.clientX; target2.y = e.clientY;
+    const r = hero.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    if (x < 0 || y < 0 || x > r.width || y > r.height) { active = false; return; }
+    target2.x = x; target2.y = y;
     if (!active) { cur.x = prev.x = target2.x; cur.y = prev.y = target2.y; active = true; }
     lastMove = performance.now();
     start();
