@@ -15,7 +15,7 @@
   --font-mono: "Roboto", system-ui, sans-serif;
 
   --gutter: clamp(16px, 3.2vw, 64px);
-  /* Hero column = exactly the width of the "Marketing Designer" headline,
+  /* Hero column = exactly the width of the "Brand & Web Designer" headline,
      so the nav and every hero element share the same left and right edges. */
   --title-size: clamp(44px, 6.2vw, 66px);
   /* Type scale: the only six text sizes on the site */
@@ -25,7 +25,7 @@
   --fs-title: clamp(18px, 1.5vw, 21px);    /* card / item titles */
   --fs-body: 17px;                         /* main text, links, buttons, fields */
   --fs-small: 13px;                        /* labels, meta, captions */
-  --content: calc(var(--title-size) * 8.21);
+  --content: calc(var(--title-size) * 9.29);
   --nav-h: 96px;
 
   /* works card size */
@@ -456,7 +456,7 @@ h1, h2, h3, p, ol, ul { margin: 0; }
   .hero { padding-bottom: 32px; }
   .avatar { width: 96px; height: 96px; }
   /* phones: headline (and so the column) fills the width between the gutters */
-  :root { --title-size: min(calc((100vw - 2 * var(--gutter)) / 8.21), 48px); }
+  :root { --title-size: min(calc((100vw - 2 * var(--gutter)) / 9.29), 48px); }
   :root { --fs-body: 16px; }
   .socials { padding-top: 64px; gap: 8px; }
   .socials a { padding: 6px 11px; }
