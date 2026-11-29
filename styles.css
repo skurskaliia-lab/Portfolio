@@ -782,3 +782,48 @@ html.modal-open { overflow: hidden; }
 }
 @media (min-width: 901px) { .services + .about { grid-template-columns: 1fr 1fr; gap: 48px; } }
 @media (max-width: 900px) { .services + .about { grid-template-columns: 1fr; } }
+
+/* ---------- About: "One brand, everywhere" interactive cards ---------- */
+.pillars { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter) clamp(96px, 16vh, 200px); }
+.pillars__head { text-align: center; max-width: 720px; margin: 0 auto clamp(40px, 7vh, 80px); }
+.pillars__title { font-family: var(--font-display); font-weight: 700; font-size: clamp(40px, 6vw, 88px); line-height: .95; letter-spacing: -.035em; }
+.pillars__lead { margin-top: 18px; color: var(--text-soft); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; }
+.pillars__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+.pillar { perspective: 800px; transition: opacity .9s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1); }
+.pillar.is-hidden { opacity: 0; transform: translateY(80px); }
+.pillar__card {
+  --gx: 50%; --gy: 50%;
+  position: relative; height: 100%;
+  display: flex; flex-direction: column;
+  min-height: clamp(280px, 30vw, 360px);
+  padding: clamp(22px, 2.2vw, 32px);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(153,153,153,.06));
+  border: 1px solid rgba(255,255,255,.08);
+  transform-style: preserve-3d;
+  transition: border-color .3s, background .3s;
+  will-change: transform;
+}
+/* soft light that follows the cursor */
+.pillar__card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(360px circle at var(--gx) var(--gy), rgba(255,255,255,.10), transparent 60%);
+  opacity: 0; transition: opacity .35s;
+}
+.pillar.is-hover .pillar__card { border-color: rgba(255,255,255,.18); }
+.pillar.is-hover .pillar__card::after { opacity: 1; }
+.pillar__icon {
+  width: clamp(84px, 7.4vw, 116px); height: auto; flex: none;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.45));
+  transform-origin: 50% 60%;
+  will-change: transform;
+}
+.pillar__name { margin-top: auto; padding-top: 32px; font-size: clamp(22px, 1.9vw, 28px); font-weight: 500; letter-spacing: -.01em; line-height: 1.15; transform: translateZ(18px); }
+.pillar__text { margin-top: 14px; max-width: 34ch; color: var(--text-soft); font-size: 16px; line-height: 1.5; transform: translateZ(10px); }
+
+@media (max-width: 900px) { .pillars__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .pillars__grid { grid-template-columns: 1fr; }
+  .pillar__card { min-height: 0; }
+  .pillar__name { padding-top: 40px; }
+}

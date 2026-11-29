@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202611291600">
+  <link rel="stylesheet" href="styles.css?v=202611291628">
 </head>
 <body>
   <!-- PLACEHOLDERS: all text marked with data-placeholder is sample copy. Replace it with your own story. -->
@@ -80,13 +80,102 @@
       </dl>
     </div>
     </section>
+
+    <section class="pillars" aria-labelledby="pillars-title">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <!-- slightly rough, hand-carved edges for the linocut icons -->
+        <filter id="lino" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </svg>
+
+      <header class="pillars__head">
+        <h2 class="pillars__title" id="pillars-title">One brand, everywhere</h2>
+        <p class="pillars__lead">Branding, websites and marketing campaigns designed as one system, so every touchpoint looks and sounds like you.</p>
+      </header>
+
+      <ul class="pillars__grid">
+        <li class="pillar"><div class="pillar__card">
+          <svg class="pillar__icon" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#lino)">
+            <path d="M12 72 L18 30 L35 50 L50 20 L65 50 L82 30 L88 72 Z" fill="#f2f2f2" stroke="#f2f2f2" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="10" y="74" width="80" height="14" rx="3" fill="#f2f2f2"/>
+            <circle cx="18" cy="26" r="6" fill="#f2f2f2"/><circle cx="50" cy="15" r="7" fill="#f2f2f2"/><circle cx="82" cy="26" r="6" fill="#f2f2f2"/>
+            <path d="M26 62 Q50 54 74 62" fill="none" stroke="#151515" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M44 44 L50 34 L56 44 L50 54 Z" fill="#151515"/>
+            <path d="M24 81 H34 M46 81 H54 M66 81 H76" stroke="#151515" stroke-width="3.5" stroke-linecap="round"/>
+          </g></svg>
+          <h3 class="pillar__name">Brand identity</h3>
+          <p class="pillar__text">Logo, colours, type and a visual language that make you recognisable at first glance.</p>
+        </div></li>
+
+        <li class="pillar"><div class="pillar__card">
+          <svg class="pillar__icon" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#lino)">
+            <path d="M50 28 C38 19 22 18 8 23 V80 C22 75 38 76 50 84 Z" fill="#f2f2f2"/>
+            <path d="M50 28 C62 19 78 18 92 23 V80 C78 75 62 76 50 84 Z" fill="#f2f2f2"/>
+            <path d="M50 30 V82" stroke="#151515" stroke-width="3.5"/>
+            <path d="M17 36 Q28 33 41 38 M17 48 Q28 45 41 50 M17 60 Q28 57 41 62 M59 38 Q72 33 83 36 M59 50 Q72 45 83 48" fill="none" stroke="#151515" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M70 58 L73 64 L80 65 L75 70 L76 77 L70 74 L64 77 L65 70 L60 65 L67 64 Z" fill="#151515"/>
+          </g></svg>
+          <h3 class="pillar__name">Brand guidelines</h3>
+          <p class="pillar__text">Clear rules and ready-made templates, so your team keeps the brand consistent without me.</p>
+        </div></li>
+
+        <li class="pillar"><div class="pillar__card">
+          <svg class="pillar__icon" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#lino)">
+            <rect x="6" y="14" width="84" height="64" rx="9" fill="#f2f2f2"/>
+            <path d="M6 30 H90" stroke="#151515" stroke-width="3.5"/>
+            <circle cx="16" cy="22" r="3" fill="#151515"/><circle cx="25" cy="22" r="3" fill="#151515"/><circle cx="34" cy="22" r="3" fill="#151515"/>
+            <rect x="16" y="38" width="30" height="20" rx="3" fill="none" stroke="#151515" stroke-width="3.5"/>
+            <path d="M54 40 H80 M54 49 H74 M16 67 H44" stroke="#151515" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M62 56 L62 92 L71 83 L78 96 L85 92 L78 80 L90 79 Z" fill="#f2f2f2" stroke="#151515" stroke-width="3" stroke-linejoin="round"/>
+          </g></svg>
+          <h3 class="pillar__name">Websites that sell</h3>
+          <p class="pillar__text">Landing pages and online stores with a structure and copy hierarchy built to convert.</p>
+        </div></li>
+
+        <li class="pillar"><div class="pillar__card">
+          <svg class="pillar__icon" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#lino)">
+            <path d="M14 40 H32 L70 18 V78 L32 58 H14 Z" fill="#f2f2f2" stroke="#f2f2f2" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M24 60 L30 84 H42 L38 60 Z" fill="#f2f2f2"/>
+            <path d="M32 42 V56 M42 37 L60 28 M42 60 L60 68" stroke="#151515" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M80 34 Q88 48 80 62 M88 24 Q102 48 88 72" fill="none" stroke="#f2f2f2" stroke-width="6" stroke-linecap="round"/>
+          </g></svg>
+          <h3 class="pillar__name">Marketing campaigns</h3>
+          <p class="pillar__text">One big idea, a key visual and every asset around it, from launch day to the last retargeting ad.</p>
+        </div></li>
+
+        <li class="pillar"><div class="pillar__card">
+          <svg class="pillar__icon" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#lino)">
+            <path d="M60 4 L20 56 H46 L36 96 L82 38 H56 Z" fill="#f2f2f2" stroke="#f2f2f2" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M55 20 L38 46 M52 62 L46 80" stroke="#151515" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M84 8 L87 16 L95 19 L87 22 L84 30 L81 22 L73 19 L81 16 Z M14 74 L16 80 L22 82 L16 84 L14 90 L12 84 L6 82 L12 80 Z" fill="#f2f2f2"/>
+          </g></svg>
+          <h3 class="pillar__name">Launch-ready assets</h3>
+          <p class="pillar__text">Social posts, ad sets, banners and decks in every size and format you need, ready to publish.</p>
+        </div></li>
+
+        <li class="pillar"><div class="pillar__card">
+          <svg class="pillar__icon" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#lino)">
+            <path d="M4 52 Q50 8 96 52 Q50 96 4 52 Z" fill="#f2f2f2"/>
+            <circle cx="50" cy="52" r="20" fill="#151515"/>
+            <circle cx="50" cy="52" r="9" fill="#f2f2f2"/>
+            <circle cx="57" cy="45" r="3.5" fill="#151515"/>
+            <path d="M50 4 V16 M22 12 L28 22 M78 12 L72 22 M8 28 L18 34 M92 28 L82 34" stroke="#f2f2f2" stroke-width="5" stroke-linecap="round"/>
+          </g></svg>
+          <h3 class="pillar__name">Consistent everywhere</h3>
+          <p class="pillar__text">From the logo to the last Instagram story, every touchpoint feels like the same brand.</p>
+        </div></li>
+      </ul>
+    </section>
   </main>
 
   <footer class="footer">
     <p>© 2026 Lia Skurska</p>
     <a href="index.html#top">Back to home ↑</a>
   </footer>
-  <script src="services.js?v=202611291600"></script>
-  <script src="modal.js?v=202611291600"></script>
+  <script src="services.js?v=202611291628"></script>
+  <script src="pillars.js?v=202611291628"></script>
+  <script src="modal.js?v=202611291628"></script>
 </body>
 </html>
