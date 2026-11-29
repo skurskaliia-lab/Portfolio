@@ -1014,17 +1014,3 @@ h1.ab-label { font-weight: 400; }
 html.js-fade :is(.nav, .hero__main, .socials, .works__head, .works__viewport, .ab-label, .pillars__head, .footer) { opacity: 0; filter: blur(10px); }
 html.js-fade .fade-content.is-in { opacity: 1; filter: blur(0); transition: opacity 1s ease-out, filter 1s ease-out; }
 html.js-fade .fade-content.fade-done { filter: none; transition: none; }
-
-/* ---------- Target cursor (target-cursor.js): spinning corners that lock onto clickable things ---------- */
-html.has-tc, html.has-tc * { cursor: none !important; }
-html.has-tc :is(input:not([type="radio"]):not([type="checkbox"]), textarea) { cursor: text !important; }
-html.tc-off, html.tc-off * { cursor: auto !important; }
-.tc { position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 10000; pointer-events: none; mix-blend-mode: difference; }
-.tc__dot { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: #fff; transition: transform .15s; }
-.tc__c { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border: 3px solid #fff; will-change: transform; }
-.tc__c--tl { border-right: 0; border-bottom: 0; }
-.tc__c--tr { border-left: 0; border-bottom: 0; }
-.tc__c--br { border-left: 0; border-top: 0; }
-.tc__c--bl { border-right: 0; border-top: 0; }
-.tc.is-down .tc__dot { transform: scale(.6); }
-html.tc-off .tc, .tc.is-hidden { opacity: 0; }
