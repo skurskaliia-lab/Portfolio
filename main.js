@@ -78,7 +78,7 @@
   if (heroEl && fine && !reduce) {
     // depth = how far (px) each layer drifts when the cursor reaches the edge of the screen
     const layers = [
-      ['.avatar', 58], ['.hero__title', 34], ['.hero__bio', 22],
+      ['.avatar-wrap', 44], ['.hero__title', 34], ['.hero__bio', 22],
       ['.hero__status', 16], ['.socials', 28],
     ].map(([sel, d]) => [heroEl.querySelector(sel), d]).filter(([el]) => el);
     const avatar = heroEl.querySelector('.avatar');
@@ -110,6 +110,34 @@
       if (e.relatedTarget) return;
       tx = ty = 0; kick();
       if (avatar) avatar.style.transform = '';
+    });
+  }
+
+  /* ---------- Name tooltip over the avatar: pops up with a spring and sways with the cursor ---------- */
+  const tipWrap = document.querySelector('.avatar-wrap');
+  if (tipWrap) {
+    const av = tipWrap.querySelector('.avatar');
+    const inner = tipWrap.querySelector('.avatar-tip__inner');
+    let target = 0, x = 0, v = 0, raf = 0;
+    const tick = () => {
+      // damped spring: a little overshoot, then settles
+      v = (v + (target - x) * 0.12) * 0.72;
+      x += v;
+      inner.style.setProperty('--tip-x', (x * 0.5).toFixed(2) + 'px');
+      inner.style.setProperty('--tip-r', (x * 0.45).toFixed(2) + 'deg');
+      raf = Math.abs(target - x) < 0.05 && Math.abs(v) < 0.05 ? 0 : requestAnimationFrame(tick);
+    };
+    const kickTip = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const show = () => tipWrap.classList.add('is-tip');
+    const hide = () => { tipWrap.classList.remove('is-tip'); target = 0; kickTip(); };
+    av.addEventListener('pointerenter', show);
+    av.addEventListener('pointerleave', hide);
+    av.addEventListener('focus', show);
+    av.addEventListener('blur', hide);
+    if (!reduce) av.addEventListener('pointermove', e => {
+      const r = av.getBoundingClientRect();
+      target = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))) * 28;
+      kickTip();
     });
   }
 
