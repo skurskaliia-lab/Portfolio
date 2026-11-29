@@ -1001,8 +1001,9 @@ input:not([type="radio"]):not([type="checkbox"]), textarea { cursor: text !impor
   border: 1px solid #2c2c2c;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
   color: var(--text);
-  font-size: var(--fs-small);
-  font-weight: 700;
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.6;
   white-space: nowrap;
   transform: translateX(var(--tip-x, 0px)) rotate(var(--tip-r, 0deg));
 }
