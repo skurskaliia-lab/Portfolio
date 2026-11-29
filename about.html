@@ -7,11 +7,10 @@
   <meta name="description" content="Lia Skurska designs branding, websites and marketing campaigns as one system.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202611291643">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=202611291658">
 </head>
 <body>
-  <!-- PLACEHOLDERS: all text marked with data-placeholder is sample copy. Replace it with your own story. -->
 
   <header class="topbar">
     <nav class="nav" aria-label="Main">
@@ -22,63 +21,87 @@
     </nav>
   </header>
 
-  <main>
-    <h1 class="sr-only">Lia Skurska: services and about</h1>
-    <section class="services services--page" id="services" aria-labelledby="services-title">
-      <div class="services__aside">
-        <h2 class="services__title" id="services-title">What I do</h2>
-        <p class="services__lead">Branding, websites and marketing campaigns. Three disciplines, one designer, one consistent result.</p>
-      </div>
-
-      <!-- Timeframes in the pills are placeholders: adjust to your real ones -->
-      <ol class="services__list">
-        <li class="service">
-          <span class="service__pill" data-placeholder>from 3 weeks</span>
-          <h3 class="service__name">Branding</h3>
-          <p class="service__desc">Identity systems made to work everywhere: logo, colours, type and the rules that hold them together.</p>
-          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="branding" class="service__go" aria-label="Ask about branding">↗</a>
-        </li>
-        <li class="service">
-          <span class="service__pill" data-placeholder>from 2 weeks</span>
-          <h3 class="service__name">Websites</h3>
-          <p class="service__desc">Landing pages and online stores where structure and copy hierarchy do the selling.</p>
-          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="website" class="service__go" aria-label="Ask about websites">↗</a>
-        </li>
-        <li class="service">
-          <span class="service__pill" data-placeholder>per campaign</span>
-          <h3 class="service__name">Marketing campaigns</h3>
-          <p class="service__desc">One idea, rolled out across social, ads, email and print, and ready on launch day.</p>
-          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="campaign" class="service__go" aria-label="Ask about marketing campaigns">↗</a>
-        </li>
-        <li class="service">
-          <span class="service__pill" data-placeholder>from 1 week</span>
-          <h3 class="service__name">Smaller tasks</h3>
-          <p class="service__desc">It doesn't always have to be a full rebrand. Social templates, a pitch deck or a single banner are welcome too.</p>
-          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="other" class="service__go" aria-label="Ask about a smaller task">↗</a>
-        </li>
-      </ol>
+  <main class="ab">
+    <!-- 1. Intro -->
+    <section class="ab-intro" aria-labelledby="ab-title">
+      <div class="ab-orb ab-orb--intro" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span class="ab-mark ab-mark--l" aria-hidden="true"></span>
+      <span class="ab-mark ab-mark--r" aria-hidden="true"></span>
+      <span class="ab-mark ab-mark--b" aria-hidden="true"></span>
+      <h1 class="ab-intro__title" id="ab-title">i'm lia</h1>
+      <a href="#ab-story" class="ab-intro__more">
+        <em>scroll to explore</em>
+        <span class="ab-dots" aria-hidden="true"><b></b><b></b><b></b></span>
+      </a>
+      <p class="ab-intro__meta ab-intro__meta--l">branding · websites · campaigns</p>
+      <p class="ab-intro__meta ab-intro__meta--r">marketing designer, remote</p>
     </section>
 
-    <section class="about" id="about">
-    <div class="about__text">
-      <h2 class="about__title">I'm Lia</h2>
-      <p class="about__lead">A marketing designer who builds brands, websites and campaigns as one system, from the first sketch to launch day.</p>
-      <div class="about__body">
-        <p>I work across disciplines. Strategy, identity, web and campaign design sit in one head, so ideas don't get lost between teams and your budget goes further.</p>
-        <p>My workflow is digital from start to finish: Figma for design, Webflow and Framer for build, clean files and guidelines for your team. Short feedback rounds, no surprises.</p>
+    <!-- 2. Statement: lines appear, the poster frame turns into a banner -->
+    <section class="ab-story" id="ab-story" aria-label="What I believe">
+      <div class="ab-story__stage">
+        <div class="ab-frame">
+          <span class="ab-cross ab-cross--t" aria-hidden="true"></span>
+          <span class="ab-cross ab-cross--r" aria-hidden="true"></span>
+          <span class="ab-cross ab-cross--b" aria-hidden="true"></span>
+          <span class="ab-cross ab-cross--l" aria-hidden="true"></span>
+          <span class="ab-crop" aria-hidden="true"></span>
+          <div class="ab-orb ab-orb--story" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="ab-story__lines">
+            <span>I build brands</span>
+            <span>that get remembered.</span>
+            <span>On every screen.</span>
+          </p>
+          <small class="ab-frame__label" aria-hidden="true">scroll experience</small>
+        </div>
       </div>
-      <a href="mailto:skurskaliia@gmail.com" data-contact class="cta about__cta">Let's work together <span aria-hidden="true">→</span></a>
-    </div>
+    </section>
 
-    <div class="about__side">
-      <div class="about__photo"><img src="assets/avatar.webp" alt="Portrait of the designer" width="512" height="512"></div>
-      <dl class="about__facts" data-placeholder>
-        <div><dt>Experience</dt><dd>5+ years</dd></div>
-        <div><dt>Disciplines</dt><dd>Branding, websites, campaigns</dd></div>
-        <div><dt>Tools</dt><dd>Figma, Webflow, Framer</dd></div>
-        <div><dt>Based in</dt><dd>Remote, worldwide</dd></div>
+    <!-- 3. What I do -->
+    <section class="ab-do" aria-labelledby="ab-do-title">
+      <p class="ab-label" id="ab-do-title">what i do</p>
+      <ol class="ab-do__list">
+        <li class="ab-do__row">
+          <span class="ab-do__num">01</span>
+          <h2 class="ab-do__name">Branding.</h2>
+          <p class="ab-do__text">Logo, colours, type and the rules that hold them together. An identity your team can actually use.</p>
+          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="branding" class="ab-do__go" aria-label="Ask about branding"><span>↗</span></a>
+        </li>
+        <li class="ab-do__row">
+          <span class="ab-do__num">02</span>
+          <h2 class="ab-do__name">Websites.</h2>
+          <p class="ab-do__text">Landing pages and online stores where structure and copy hierarchy do the selling.</p>
+          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="website" class="ab-do__go" aria-label="Ask about websites"><span>↗</span></a>
+        </li>
+        <li class="ab-do__row">
+          <span class="ab-do__num">03</span>
+          <h2 class="ab-do__name">Campaigns.</h2>
+          <p class="ab-do__text">One idea, rolled out across social, ads, email and print, ready on launch day.</p>
+          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="campaign" class="ab-do__go" aria-label="Ask about marketing campaigns"><span>↗</span></a>
+        </li>
+      </ol>
+      <p class="ab-do__aside">It doesn't always have to be a rebrand. A deck, a set of templates or a single banner? <a href="mailto:skurskaliia@gmail.com" data-contact data-service="other" class="cta">Ask me</a></p>
+    </section>
+
+    <!-- 4. About me -->
+    <section class="ab-me" aria-labelledby="ab-me-title">
+      <p class="ab-label" id="ab-me-title">about me</p>
+      <div class="ab-me__grid">
+        <div class="ab-me__text">
+          <p class="ab-me__big">I'm a marketing designer who builds brands, websites and campaigns as one system, from the first sketch to launch day.</p>
+          <p>I work across disciplines. Strategy, identity, web and campaign design sit in one head, so ideas don't get lost between teams and your budget goes further.</p>
+          <p>My workflow is digital from start to finish: Figma for design, Webflow and Framer for build, clean files and guidelines for your team. Short feedback rounds, no surprises.</p>
+        </div>
+        <figure class="ab-me__photo">
+          <img src="assets/avatar.webp" alt="Portrait of Lia Skurska" width="512" height="512">
+        </figure>
+      </div>
+      <dl class="ab-stats">
+        <div><dt data-placeholder>5+</dt><dd>years of experience</dd></div>
+        <div><dt>3</dt><dd>disciplines, one designer</dd></div>
+        <div><dt>1</dt><dd>system for every channel</dd></div>
+        <div><dt>∞</dt><dd>formats, from a favicon to a billboard</dd></div>
       </dl>
-    </div>
     </section>
 
     <section class="pillars" aria-labelledby="pillars-title">
@@ -174,8 +197,8 @@
     <p>© 2026 Lia Skurska</p>
     <a href="index.html#top">Back to home ↑</a>
   </footer>
-  <script src="services.js?v=202611291643"></script>
-  <script src="pillars.js?v=202611291643"></script>
-  <script src="modal.js?v=202611291643"></script>
+  <script src="about.js?v=202611291658"></script>
+  <script src="pillars.js?v=202611291658"></script>
+  <script src="modal.js?v=202611291658"></script>
 </body>
 </html>
