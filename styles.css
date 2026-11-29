@@ -956,3 +956,6 @@ html.modal-open { overflow: hidden; }
 }
 @media (max-width: 640px) { .ab-intro__title { font-size: 24vw; } }
 .ab ~ * .pillars__title, .ab .pillars__title { font-weight: 300; letter-spacing: -.04em; }
+
+.ab > .ab-do:first-child { padding-top: calc(var(--nav-h) + clamp(32px, 7vh, 96px)); }
+h1.ab-label { font-weight: 400; }
