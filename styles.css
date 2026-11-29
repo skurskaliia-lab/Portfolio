@@ -940,8 +940,8 @@ html.modal-open { overflow: hidden; }
 .ab-stats dt { font-weight: 300; font-size: var(--fs-h2); line-height: 1; letter-spacing: -.04em; }
 .ab-stats dd { margin: 10px 0 0; color: var(--ab-dim); font-size: var(--fs-small); }
 
-.ab-reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
-.ab-reveal.is-in { opacity: 1; transform: none; }
+.ab-reveal { opacity: 0; filter: blur(10px); transition: opacity 1s ease-out, filter 1s ease-out; }
+.ab-reveal.is-in { opacity: 1; filter: blur(0); }
 
 @media (max-width: 900px) {
   .ab-do__row { grid-template-columns: 40px minmax(0, 1fr) 56px; }
@@ -1014,3 +1014,9 @@ input:not([type="radio"]):not([type="checkbox"]), textarea { cursor: text !impor
   height: 1px;
   background: linear-gradient(90deg, transparent, #e9e9e9, transparent);
 }
+
+/* ---------- Fade content: blur + opacity load-in (fade.js) ---------- */
+/* html.js-fade is set by an inline script in <head>, so the hidden state is there before first paint */
+html.js-fade :is(.nav, .hero__main, .socials, .works__head, .works__viewport, .ab-label, .pillars__head, .footer) { opacity: 0; filter: blur(10px); }
+html.js-fade .fade-content.is-in { opacity: 1; filter: blur(0); transition: opacity 1s ease-out, filter 1s ease-out; }
+html.js-fade .fade-content.fade-done { filter: none; transition: none; }
