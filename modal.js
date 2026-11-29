@@ -24,7 +24,7 @@
           <label class="chip"><input type="radio" name="service" value="branding" checked><span>Branding</span></label>
           <label class="chip"><input type="radio" name="service" value="website"><span>Website</span></label>
           <label class="chip"><input type="radio" name="service" value="campaign"><span>Marketing campaign</span></label>
-          <label class="chip"><input type="radio" name="service" value="other"><span>Something smaller</span></label>
+          <label class="chip"><input type="radio" name="service" value="other"><span>Something different</span></label>
         </fieldset>
         <div class="form__row">
           <div class="field"><label for="m-name">Your name</label><input id="m-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required></div>
