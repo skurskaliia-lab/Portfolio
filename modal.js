@@ -53,17 +53,17 @@
   fx.setAttribute('width', '0'); fx.setAttribute('height', '0'); fx.setAttribute('aria-hidden', 'true');
   fx.style.position = 'absolute';
   fx.innerHTML = `<filter id="modal-liquid" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="3" result="n">
-        <animate attributeName="baseFrequency" dur="1.4s" values="0.006 0.011;0.012 0.007;0.004 0.009;0.003 0.005" fill="freeze" begin="indefinite"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.005 0.009" numOctaves="1" seed="3" result="n">
+        <animate attributeName="baseFrequency" dur="0.9s" values="0.005 0.009;0.003 0.006" fill="freeze" begin="indefinite"/>
       </feTurbulence>
       <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G">
-        <animate attributeName="scale" values="130;90;55;22;0;0" keyTimes="0;0.2;0.42;0.62;0.8;1" dur="1.4s" fill="freeze" begin="indefinite"/>
+        <animate attributeName="scale" dur="0.9s" values="60;10;0;0" keyTimes="0;0.4;0.65;1" fill="freeze" begin="indefinite"/>
       </feDisplacementMap>
     </filter>`;
   document.body.appendChild(fx);
   const ripple = (from) => fx.querySelectorAll('animate').forEach(a => {
-    if (from === 'out' && a.getAttribute('attributeName') === 'scale') { a.setAttribute('values', '0;90'); a.setAttribute('keyTimes', '0;1'); a.setAttribute('dur', '0.5s'); }
-    if (from === 'in'  && a.getAttribute('attributeName') === 'scale') { a.setAttribute('values', '130;90;55;22;0;0'); a.setAttribute('keyTimes', '0;0.2;0.42;0.62;0.8;1'); a.setAttribute('dur', '1.4s'); }
+    if (from === 'out' && a.getAttribute('attributeName') === 'scale') { a.setAttribute('values', '0;40'); a.setAttribute('keyTimes', '0;1'); a.setAttribute('dur', '0.38s'); }
+    if (from === 'in'  && a.getAttribute('attributeName') === 'scale') { a.setAttribute('values', '60;10;0;0'); a.setAttribute('keyTimes', '0;0.4;0.65;1'); a.setAttribute('dur', '0.9s'); }
     try { a.beginElement(); } catch {}
   });
 
@@ -87,7 +87,7 @@
     dlg.classList.add('is-closing');
     ripple('out');
     const done = () => { dlg.classList.remove('is-closing'); dlg.close(); root.classList.remove('modal-open'); };
-    matchMedia('(prefers-reduced-motion: reduce)').matches ? done() : setTimeout(done, 500);
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? done() : setTimeout(done, 380);
   };
 
   document.addEventListener('click', e => {
