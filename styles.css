@@ -678,3 +678,86 @@ html, body { overscroll-behavior-y: none; }
   background-size: 12px 8px;
   cursor: pointer;
 }
+
+/* ---------- Contact popup: liquid glass ---------- */
+html.modal-open { overflow: hidden; }
+.modal {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: clamp(12px, 3vw, 40px);
+  border: 0; background: transparent; color: var(--text);
+  display: none; place-items: center;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.modal[open] { display: grid; }
+.modal::backdrop {
+  background: rgba(8, 8, 8, .35);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  animation: modal-backdrop-in .55s cubic-bezier(.2, .8, .2, 1) both;
+}
+.modal__glass {
+  position: relative;
+  width: min(100%, 640px);
+  padding: clamp(22px, 3.6vw, 40px);
+  border-radius: 32px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 42%, rgba(255,255,255,.07)),
+    rgba(22, 22, 22, .48);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    inset 0 0 40px rgba(255,255,255,.04),
+    0 30px 80px rgba(0,0,0,.45);
+  animation: modal-liquid-in .7s cubic-bezier(.2, .9, .25, 1.05) both;
+  transform-origin: 50% 60%;
+}
+/* soft moving highlight, like light on liquid glass */
+.modal__glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 60% at 20% 0%, rgba(255,255,255,.18), transparent 60%);
+  mix-blend-mode: screen; opacity: .7;
+  animation: modal-sheen 1.1s ease-out both;
+}
+.modal.is-closing::backdrop { animation: modal-backdrop-out .38s ease-in both; }
+.modal.is-closing .modal__glass { animation: modal-liquid-out .38s ease-in both; }
+
+@keyframes modal-backdrop-in { from { background: rgba(8,8,8,0); backdrop-filter: blur(0) saturate(100%); -webkit-backdrop-filter: blur(0) saturate(100%); } }
+@keyframes modal-backdrop-out { to { background: rgba(8,8,8,0); backdrop-filter: blur(0) saturate(100%); -webkit-backdrop-filter: blur(0) saturate(100%); } }
+@keyframes modal-liquid-in {
+  0%   { opacity: 0; filter: blur(22px); transform: translateY(28px) scale(.92, .86); border-radius: 64px; }
+  55%  { opacity: 1; filter: blur(2px);  transform: translateY(-4px) scale(1.015, 1.02); border-radius: 36px; }
+  100% { opacity: 1; filter: blur(0);    transform: none; border-radius: 32px; }
+}
+@keyframes modal-liquid-out { to { opacity: 0; filter: blur(18px); transform: translateY(18px) scale(.94, .9); border-radius: 56px; } }
+@keyframes modal-sheen { from { transform: translateX(-30%); opacity: 0; } 60% { opacity: .9; } to { transform: none; opacity: .7; } }
+
+.modal__close {
+  position: absolute; top: 16px; right: 16px;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+  color: var(--text); cursor: pointer; transition: background .2s;
+}
+.modal__close:hover { background: rgba(255,255,255,.16); }
+.modal__head { padding-right: 48px; }
+.modal__title { font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, min(5vw, 6vh), 52px); line-height: .95; letter-spacing: -.03em; text-transform: uppercase; }
+.modal__lead { margin-top: 10px; color: var(--text-soft); font-size: 15px; line-height: 1.5; }
+.modal__form { margin-top: clamp(16px, 2.6vh, 24px); background: none; border: 0; padding: 0; border-radius: 0; gap: clamp(10px, 1.8vh, 18px); }
+.modal .field input, .modal .field select, .modal .field textarea { background-color: rgba(0,0,0,.35); border-color: rgba(255,255,255,.14); }
+.modal textarea { min-height: clamp(72px, 14vh, 140px); }
+.modal .form__submit { justify-self: start; }
+
+@media (max-width: 640px) {
+  .modal { padding: 8px; align-items: end; }
+  .modal__glass { border-radius: 26px; }
+  .modal .form__row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal::backdrop, .modal__glass, .modal__glass::before { animation: none !important; }
+}
+.modal__lead .cta { margin: 0; padding: 0; white-space: nowrap; }
+.modal textarea { resize: none; }

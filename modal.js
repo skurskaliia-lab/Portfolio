@@ -1,0 +1,99 @@
+// Contact form in a "liquid glass" popup. Opened by any element with [data-contact]
+// (optionally [data-service="landing|ecommerce|portfolio|marketing"] to preselect a chip).
+(() => {
+  const EMAIL = 'skurskaliia@gmail.com';
+  const ACTION = 'https://formspree.io/f/myewvleo';
+
+  const dlg = document.createElement('dialog');
+  dlg.className = 'modal';
+  dlg.setAttribute('aria-labelledby', 'modal-title');
+  dlg.innerHTML = `
+    <div class="modal__glass">
+      <button class="modal__close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <header class="modal__head">
+        <h2 class="modal__title" id="modal-title">Let's talk</h2>
+        <p class="modal__lead">Tell me about your brand or product. I reply within 3 days, or write to <a href="mailto:${EMAIL}" class="cta">${EMAIL}</a></p>
+      </header>
+      <form class="form modal__form" action="${ACTION}" method="post" novalidate>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <input type="hidden" name="_subject" value="New enquiry from the portfolio site">
+        <fieldset class="chips">
+          <legend>What do you need?</legend>
+          <label class="chip"><input type="radio" name="service" value="landing" checked><span>Landing page</span></label>
+          <label class="chip"><input type="radio" name="service" value="ecommerce"><span>E-commerce</span></label>
+          <label class="chip"><input type="radio" name="service" value="portfolio"><span>Portfolio site</span></label>
+          <label class="chip"><input type="radio" name="service" value="marketing"><span>Marketing design</span></label>
+        </fieldset>
+        <div class="form__row">
+          <div class="field"><label for="m-name">Your name</label><input id="m-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required></div>
+          <div class="field"><label for="m-email">Email</label><input id="m-email" name="email" type="email" autocomplete="email" placeholder="jane@company.com" required></div>
+        </div>
+        <div class="field">
+          <label for="m-budget">Budget</label>
+          <select id="m-budget" name="budget">
+            <option value="">Not sure yet</option><option>Under $1,000</option><option>$1,000 – $3,000</option><option>$3,000 – $6,000</option><option>$6,000+</option>
+          </select>
+        </div>
+        <div class="field"><label for="m-msg">About the project</label><textarea id="m-msg" name="message" placeholder="What are you launching, who is it for, and when do you need it?" required></textarea></div>
+        <button class="form__submit" type="submit">Send message <span aria-hidden="true">→</span></button>
+        <p class="form__error" role="alert" hidden>Something went wrong. Please try again or email me directly.</p>
+        <div class="form__done" role="status" aria-live="polite">
+          <h2>Thanks!</h2>
+          <p>Your message is on its way. I'll get back to you within 3 days.</p>
+        </div>
+      </form>
+    </div>`;
+  document.body.appendChild(dlg);
+
+  const form = dlg.querySelector('form');
+  const btn = form.querySelector('.form__submit');
+  const err = form.querySelector('.form__error');
+  const root = document.documentElement;
+
+  const open = service => {
+    form.classList.remove('is-sent');
+    err.hidden = true;
+    const r = service && form.querySelector(`input[name="service"][value="${CSS.escape(service)}"]`);
+    if (r) r.checked = true;
+    dlg.classList.remove('is-closing');
+    root.classList.add('modal-open');
+    dlg.showModal();
+  };
+  const close = () => {
+    if (!dlg.open || dlg.classList.contains('is-closing')) return;
+    dlg.classList.add('is-closing');
+    const done = () => { dlg.classList.remove('is-closing'); dlg.close(); root.classList.remove('modal-open'); };
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? done() : setTimeout(done, 380);
+  };
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-contact]');
+    if (!t) return;
+    e.preventDefault();
+    open(t.dataset.service);
+  });
+  dlg.querySelector('.modal__close').addEventListener('click', close);
+  dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });          // Esc
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });         // click outside the glass
+  if (location.hash === '#contact') open(new URLSearchParams(location.search).get('service'));
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const bad = [...form.querySelectorAll('[required]')].find(f => !f.checkValidity());
+    if (bad) { bad.reportValidity(); bad.focus(); return; }
+    err.hidden = true;
+    btn.disabled = true;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(res.status);
+      form.reset();
+      form.classList.add('is-sent');
+    } catch {
+      err.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
