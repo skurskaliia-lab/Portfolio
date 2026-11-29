@@ -47,6 +47,26 @@
     </div>`;
   document.body.appendChild(dlg);
 
+  // Watery distortion for the entrance: noise ripples the glass, then settles to zero.
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const fx = document.createElementNS(svgNS, 'svg');
+  fx.setAttribute('width', '0'); fx.setAttribute('height', '0'); fx.setAttribute('aria-hidden', 'true');
+  fx.style.position = 'absolute';
+  fx.innerHTML = `<filter id="modal-liquid" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.005 0.009" numOctaves="1" seed="3" result="n">
+        <animate attributeName="baseFrequency" dur="0.9s" values="0.005 0.009;0.003 0.006" fill="freeze" begin="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G">
+        <animate attributeName="scale" dur="0.9s" values="60;10;0;0" keyTimes="0;0.4;0.65;1" fill="freeze" begin="indefinite"/>
+      </feDisplacementMap>
+    </filter>`;
+  document.body.appendChild(fx);
+  const ripple = (from) => fx.querySelectorAll('animate').forEach(a => {
+    if (from === 'out' && a.getAttribute('attributeName') === 'scale') { a.setAttribute('values', '0;40'); a.setAttribute('keyTimes', '0;1'); a.setAttribute('dur', '0.38s'); }
+    if (from === 'in'  && a.getAttribute('attributeName') === 'scale') { a.setAttribute('values', '60;10;0;0'); a.setAttribute('keyTimes', '0;0.4;0.65;1'); a.setAttribute('dur', '0.9s'); }
+    try { a.beginElement(); } catch {}
+  });
+
   const form = dlg.querySelector('form');
   const btn = form.querySelector('.form__submit');
   const err = form.querySelector('.form__error');
@@ -60,10 +80,12 @@
     dlg.classList.remove('is-closing');
     root.classList.add('modal-open');
     dlg.showModal();
+    ripple('in');
   };
   const close = () => {
     if (!dlg.open || dlg.classList.contains('is-closing')) return;
     dlg.classList.add('is-closing');
+    ripple('out');
     const done = () => { dlg.classList.remove('is-closing'); dlg.close(); root.classList.remove('modal-open'); };
     matchMedia('(prefers-reduced-motion: reduce)').matches ? done() : setTimeout(done, 380);
   };
