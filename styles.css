@@ -152,7 +152,7 @@ h1, h2, h3, p, ol, ul { margin: 0; }
 .socials {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 10px;
   margin-top: auto;
   padding: 96px 0 0;
@@ -459,7 +459,6 @@ h1, h2, h3, p, ol, ul { margin: 0; }
   .nav { gap: 18px; }
 
   .hero { padding-bottom: 32px; }
-  .socials { justify-content: flex-start; }
   /* phones: headline (and so the column) fills the width between the gutters */
   :root { --title-size: min(calc((100vw - 2 * var(--gutter)) / 11.23), 48px); }
   :root { --fs-body: 16px; }
