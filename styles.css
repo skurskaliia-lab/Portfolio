@@ -966,6 +966,3 @@ html.modal-open { overflow: hidden; }
 .ab > .ab-do:first-child { padding-top: calc(var(--nav-h) + clamp(32px, 7vh, 96px)); }
 h1.ab-label { font-weight: 400; }
 
-/* Cursor fluid trail */
-.hero { position: relative; }
-.fluid-cursor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; mix-blend-mode: screen; }
