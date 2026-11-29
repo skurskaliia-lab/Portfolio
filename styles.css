@@ -1014,3 +1014,16 @@ h1.ab-label { font-weight: 400; }
 html.js-fade :is(.nav, .hero__main, .socials, .works__head, .works__viewport, .ab-label, .pillars__head, .footer) { opacity: 0; filter: blur(10px); }
 html.js-fade .fade-content.is-in { opacity: 1; filter: blur(0); transition: opacity 1s ease-out, filter 1s ease-out; }
 html.js-fade .fade-content.fade-done { filter: none; transition: none; }
+
+/* ---------- Shiny text on the hero headline: a soft light sweep across grey letters ---------- */
+.hero__title-text {
+  color: transparent;
+  background:
+    linear-gradient(120deg, transparent 40%, rgba(255, 255, 255, .95) 50%, transparent 60%) 0 0 / 200% 100% no-repeat,
+    linear-gradient(#b5b5b5, #b5b5b5);
+  -webkit-background-clip: text;
+          background-clip: text;
+  animation: shiny-text 5s linear infinite;
+}
+@keyframes shiny-text { from { background-position: 100% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .hero__title-text { animation: none; color: var(--text); background: none; } }
