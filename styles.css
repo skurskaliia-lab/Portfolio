@@ -967,9 +967,9 @@ html.modal-open { overflow: hidden; }
 h1.ab-label { font-weight: 400; }
 
 
-/* ---------- Old-school pixel cursor (all pages, overrides the system cursor) ---------- */
-html, body, * { cursor: url("assets/cursor-arrow.svg") 1 1, default; }
+/* ---------- Figma-style cursor (all pages, overrides the system cursor) ---------- */
+html, body, * { cursor: url("assets/cursor-modern.svg") 5 3, default; }
 a, a *, button, button *, label, select, summary, [role="button"], [data-contact], .chip span, .filter, .modal__close {
-  cursor: url("assets/cursor-hand.svg") 11 1, pointer !important;
+  cursor: url("assets/cursor-modern-hand.svg") 11 2, pointer !important;
 }
 input:not([type="radio"]):not([type="checkbox"]), textarea { cursor: text !important; }
