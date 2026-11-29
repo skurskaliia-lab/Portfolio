@@ -21,10 +21,10 @@
         <input type="hidden" name="_subject" value="New enquiry from the portfolio site">
         <fieldset class="chips">
           <legend>What do you need?</legend>
-          <label class="chip"><input type="radio" name="service" value="landing" checked><span>Landing page</span></label>
-          <label class="chip"><input type="radio" name="service" value="ecommerce"><span>E-commerce</span></label>
-          <label class="chip"><input type="radio" name="service" value="portfolio"><span>Portfolio site</span></label>
-          <label class="chip"><input type="radio" name="service" value="marketing"><span>Marketing design</span></label>
+          <label class="chip"><input type="radio" name="service" value="branding" checked><span>Branding</span></label>
+          <label class="chip"><input type="radio" name="service" value="website"><span>Website</span></label>
+          <label class="chip"><input type="radio" name="service" value="campaign"><span>Marketing campaign</span></label>
+          <label class="chip"><input type="radio" name="service" value="other"><span>Something smaller</span></label>
         </fieldset>
         <div class="form__row">
           <div class="field"><label for="m-name">Your name</label><input id="m-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required></div>
