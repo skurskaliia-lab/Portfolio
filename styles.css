@@ -966,3 +966,10 @@ html.modal-open { overflow: hidden; }
 .ab > .ab-do:first-child { padding-top: calc(var(--nav-h) + clamp(32px, 7vh, 96px)); }
 h1.ab-label { font-weight: 400; }
 
+
+/* ---------- Old-school pixel cursor (all pages, overrides the system cursor) ---------- */
+html, body, * { cursor: url("assets/cursor-arrow.svg") 1 1, default; }
+a, a *, button, button *, label, select, summary, [role="button"], [data-contact], .chip span, .filter, .modal__close {
+  cursor: url("assets/cursor-hand.svg") 11 1, pointer !important;
+}
+input:not([type="radio"]):not([type="checkbox"]), textarea { cursor: text !important; }
