@@ -1026,3 +1026,7 @@ html.js-fade .fade-content.fade-done { filter: none; transition: none; }
 }
 @keyframes shiny-text { from { background-position: 100% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { .hero__title-text { animation: none; color: var(--text); background: none; } }
+
+/* ---------- Hero: bio, status line and socials centred under the headline ---------- */
+.hero__bio, .hero__status { text-align: center; }
+.socials { justify-content: center; }
