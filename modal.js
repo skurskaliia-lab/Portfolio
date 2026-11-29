@@ -41,7 +41,7 @@
         <p class="form__error" role="alert" hidden>Something went wrong. Please try again or email me directly.</p>
         <div class="form__done" role="status" aria-live="polite">
           <h2>Thanks!</h2>
-          <p>Your message is on its way. I'll get back to you within 3 days.</p>
+          <p>Your message just flew into my inbox. I'll get back to you as soon as possible.</p>
         </div>
       </form>
     </div>`;
@@ -74,6 +74,7 @@
 
   const open = service => {
     form.classList.remove('is-sent');
+    dlg.classList.remove('is-sent');
     err.hidden = true;
     const r = service && form.querySelector(`input[name="service"][value="${CSS.escape(service)}"]`);
     if (r) r.checked = true;
@@ -112,6 +113,7 @@
       if (!res.ok) throw new Error(res.status);
       form.reset();
       form.classList.add('is-sent');
+      dlg.classList.add('is-sent');
     } catch {
       err.hidden = false;
     } finally {

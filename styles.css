@@ -552,6 +552,7 @@ a.contact__value:hover { border-color: var(--text); }
 .form__done p { margin-top: 12px; color: var(--text-soft); }
 .form.is-sent > :not(.form__done) { display: none; }
 .form.is-sent .form__done { display: block; }
+.modal.is-sent .modal__head { display: none; }
 
 @media (max-width: 900px) {
   .contact { grid-template-columns: 1fr; }
