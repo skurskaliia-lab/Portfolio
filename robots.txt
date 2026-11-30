@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /s/
 
-Sitemap: https://skurskaliia-lab.github.io/Portfolio/sitemap.xml
+Sitemap: https://liaskurska.com/sitemap.xml
