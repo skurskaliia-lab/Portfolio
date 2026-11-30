@@ -1,13 +1,13 @@
 /* Layout: fixed centered nav; full-height hero that slides up + blurs on scroll;
    pinned works gallery that scrolls horizontally. */
 :root {
-  --bg: #0b0b0b;
-  --surface: #1c1c1c;
-  --surface-hover: #262626;
+  --bg: #1a1b1e;
+  --surface: #26272b;
+  --surface-hover: #303136;
   --text: #f2f2f2;
   --text-muted: #8f8f8f;
   --text-soft: #c9c9c9;
-  --line: #3a3a3a;
+  --line: #3b3c41;
   --ok: #3ccf6a;
 
   --font-body: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -60,7 +60,7 @@ h1, h2, h3, p, ol, ul { margin: 0; }
   display: flex;
   justify-content: center;
   padding: 36px var(--gutter) 28px;
-  background: linear-gradient(to bottom, var(--bg) 45%, rgba(11, 11, 11, 0));
+  background: linear-gradient(to bottom, var(--bg) 45%, rgba(26, 27, 30, 0));
 }
 /* Nav spans the same centered column as the hero, so both share one axis and edges */
 .nav { display: flex; justify-content: space-between; gap: 16px; width: 100%; max-width: var(--content); }
@@ -992,7 +992,7 @@ h1.ab-label { font-weight: 400; }
   display: block;
   padding: 7px 14px;
   border-radius: 8px;
-  background: #0b0b0b;
+  background: #121315;
   border: 1px solid #2c2c2c;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
   color: var(--text);

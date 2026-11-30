@@ -10,7 +10,7 @@
       btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
     });
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = light ? '#f4f4f2' : '#0b0b0b';
+    if (meta) meta.content = light ? '#f4f4f2' : '#1a1b1e';
   };
   sync();
   let t = 0;
