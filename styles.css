@@ -1136,3 +1136,33 @@ html.js-fade .fade-content.fade-done { filter: none; transition: none; }
   .avatar-wrap.is-tip .avatar-tip { opacity: 0; visibility: hidden; }
   .service:hover .service__go { background: none; }
 }
+
+/* ---------- Page-load intro (preloader.js) ---------- */
+.preloader { display: none; }
+html.has-intro { overflow: hidden; }
+html.has-intro .preloader {
+  position: fixed; inset: 0; z-index: 200;
+  display: grid; place-items: center;
+  background: var(--frame-color); color: #0b0b0b;
+  transition: transform 1s cubic-bezier(.76, 0, .24, 1);
+  animation: preloader-failsafe 0s 7s forwards;   /* never trap the page if the script fails */
+}
+.preloader__curve {
+  position: absolute; left: -10%; right: -10%; top: calc(100% - 1px);
+  height: 18vh; background: inherit;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  transition: height 1s cubic-bezier(.76, 0, .24, 1);
+}
+.preloader__word {
+  display: inline-flex; align-items: center; gap: .45em;
+  font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(36px, 6vw, 72px); letter-spacing: -.02em; line-height: 1;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .5s ease-out, transform .5s ease-out;
+}
+.preloader__word::before { content: ""; width: .22em; height: .22em; border-radius: 50%; background: currentColor; }
+.preloader.is-on .preloader__word { opacity: 1; transform: none; }
+html.intro-out .preloader { transform: translateY(-100%); }
+html.intro-out .preloader__curve { height: 0; }
+html.intro-out .preloader__word { opacity: 0; transform: translateY(-40px); transition-duration: .5s; }
+@keyframes preloader-failsafe { to { visibility: hidden; } }

@@ -26,8 +26,12 @@
       el.style.transitionDelay = '';
     });
   };
+  let started = false;
+  const start = () => { if (started) return; started = true; els.forEach(el => io.observe(el)); };
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { io.unobserve(e.target); reveal(e.target); }
   }), { threshold: 0.1 });
-  els.forEach(el => io.observe(el));
+  // with the page-load intro, wait until its panel starts sliding away
+  if (root.classList.contains('has-intro')) { document.addEventListener('intro:leaving', () => setTimeout(start, 350), { once: true }); setTimeout(start, 7500); }
+  else start();
 })();
