@@ -305,6 +305,8 @@ h1, h2, h3, p, ol, ul { margin: 0; }
 .art-5 { background: linear-gradient(150deg, #ffd23f, #f29f05); color: #231a00; }
 .art-6 { background: linear-gradient(150deg, #18b67b, #0a5c3d); color: #e8fff5; }
 .art-7 { background: linear-gradient(150deg, #f5b8d0, #d76a9b); color: #2a0a18; }
+.art-8 { background: linear-gradient(145deg, #c9b8ff, #6b4fd8); color: #140a33; }
+.art-9 { background: linear-gradient(150deg, #1f1f1f, #050505); color: #e9e4d8; }
 
 .work__meta {
   display: flex;
