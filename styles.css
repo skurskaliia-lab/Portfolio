@@ -1484,7 +1484,7 @@ html[data-theme="light"] .side-menu__panel .i-sun { opacity: 1; transform: none;
 }
 .ct-q__input::placeholder { color: var(--text-muted); opacity: .7; }
 .ct-q__input:focus { outline: none; }
-.ct-q__input:focus-visible { box-shadow: 0 1px 0 var(--text); }
+.ct-q__input:focus-visible { outline: none; box-shadow: none; }
 textarea.ct-q__input { min-height: 3.2em; line-height: 1.5; }
 .ct-q__select {
   -webkit-appearance: none; appearance: none; cursor: pointer; padding-right: 28px;
