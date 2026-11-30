@@ -1092,3 +1092,46 @@ html.js-fade .fade-content.fade-done { filter: none; transition: none; }
 @media (max-width: 640px) and (max-height: 700px) {
   .modal textarea { height: 7vh; }
 }
+
+/* =====================================================================
+   Consistency pass (2026-11-30): one set of radii, spacing and edge padding
+   ===================================================================== */
+:root {
+  --r-lg: 20px;     /* panels: cards, photos, forms, popup */
+  --r-md: 14px;     /* work images, inputs */
+  --r-sm: 8px;      /* small tags: social chips, pills, tooltip */
+  --r-pill: 999px;  /* chips, filters, buttons */
+  --space-group: clamp(28px, 5vh, 56px);  /* gap between grouped blocks */
+}
+@media (max-width: 640px) {
+  :root { --gutter: 24px; --r-lg: 18px; --r-md: 12px; --space-group: 32px; }
+}
+
+/* radii */
+.service, .about__photo, .ab-me__photo, .form, .modal__glass { border-radius: var(--r-lg); }
+.work__art, .field input, .field select, .field textarea { border-radius: var(--r-md); }
+.socials a, .service__pill, .avatar-tip__inner { border-radius: var(--r-sm); }
+
+/* hero: avatar row, bio, status and socials sit together in the middle of the screen */
+.hero { padding-top: var(--nav-h); padding-bottom: var(--nav-h); align-items: center; }
+.hero__inner { justify-content: center; }
+.hero__main { margin-top: 0; padding-top: 0; }
+.socials { margin-top: var(--space-group); padding-top: 0; }
+@media (max-width: 640px) {
+  .socials { padding-top: 0; justify-content: center; }
+  .hero__bio { margin-top: 20px; }
+  .hero__status { margin-top: 16px; }
+}
+
+/* popup: centred on phones too, and no white focus ring on the close button */
+@media (max-width: 640px) {
+  .modal { align-items: center; padding: 12px; }
+  .modal__glass { max-height: calc(100dvh - 24px); }
+}
+.modal__close:focus { outline: none; }
+.modal__close:focus-visible { outline: none; background: rgba(255,255,255,.18); }
+@media (max-width: 640px) {
+  .socials { gap: 6px; }
+  .socials a { padding: 6px 10px; }
+  .modal textarea { min-height: 64px; }
+}
