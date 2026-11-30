@@ -1123,3 +1123,16 @@ html.js-fade .fade-content.fade-done { filter: none; transition: none; }
   .socials a { padding: 6px 10px; }
   .modal textarea { min-height: 64px; }
 }
+
+/* ---------- Touch screens: no hover / cursor-driven animation (a tap would leave them stuck on) ---------- */
+@media (hover: none), (pointer: coarse) {
+  .socials a:hover .ico { width: 0; margin-left: 0; opacity: 0; transform: scale(.4) rotate(-20deg); }
+  .socials a { translate: 0 0 !important; }
+  .ab-do__row:hover::before { opacity: 0; }
+  .ab-do__row:hover .ab-do__name { transform: none; }
+  .ab-do__go:hover span { transform: none; }
+  .ab-me__photo:hover img { filter: grayscale(1) contrast(1.05); }
+  .form__submit:hover { transform: none; }
+  .avatar-wrap.is-tip .avatar-tip { opacity: 0; visibility: hidden; }
+  .service:hover .service__go { background: none; }
+}

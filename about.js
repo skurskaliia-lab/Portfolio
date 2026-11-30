@@ -65,7 +65,7 @@
   }
 
   // Glow follows the cursor on service rows
-  document.querySelectorAll('.ab-do__row').forEach(row => {
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.ab-do__row').forEach(row => {
     row.addEventListener('pointermove', e => {
       const b = row.getBoundingClientRect();
       row.style.setProperty('--mx', `${((e.clientX - b.left) / b.width) * 100}%`);

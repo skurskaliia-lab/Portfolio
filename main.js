@@ -59,7 +59,8 @@
 
   /* ---------- Social pills lean toward the cursor ---------- */
   const pills = [...document.querySelectorAll('.socials a')];
-  if (!reduce) {
+  const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;  // phones/tablets: no cursor effects
+  if (!reduce && hasMouse) {
     const RANGE = 90, PULL = 0.32;
     window.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
@@ -131,11 +132,11 @@
     const kickTip = () => { if (!raf) raf = requestAnimationFrame(tick); };
     const show = () => tipWrap.classList.add('is-tip');
     const hide = () => { tipWrap.classList.remove('is-tip'); target = 0; kickTip(); };
-    av.addEventListener('pointerenter', show);
+    av.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); });
     av.addEventListener('pointerleave', hide);
     av.addEventListener('focus', show);
     av.addEventListener('blur', hide);
-    if (!reduce) av.addEventListener('pointermove', e => {
+    if (!reduce && hasMouse) av.addEventListener('pointermove', e => {
       const r = av.getBoundingClientRect();
       target = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))) * 28;
       kickTip();
