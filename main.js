@@ -4,6 +4,7 @@
   const cards = [...document.querySelectorAll('.work')];
   const filters = [...document.querySelectorAll('.filter')];
   const countEl = document.querySelector('.works__num');
+  if (countEl) countEl.textContent = String(cards.length).padStart(2, '0');  // always the real number of works
 
   /* ---------- Filters ---------- */
   const pad = n => String(n).padStart(2, '0');
