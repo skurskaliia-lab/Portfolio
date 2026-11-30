@@ -1030,3 +1030,6 @@ html.js-fade .fade-content.fade-done { filter: none; transition: none; }
 /* ---------- Hero: bio, status line and socials centred under the headline ---------- */
 .hero__bio, .hero__status { text-align: center; }
 .socials { justify-content: center; }
+
+/* ---------- Cursor dot trail (trail.js) ---------- */
+.dot-trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
