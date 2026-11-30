@@ -14,7 +14,7 @@
       </button>
       <header class="modal__head">
         <h2 class="modal__title" id="modal-title">Let's talk</h2>
-        <p class="modal__lead">Tell me about your brand or product. I reply within 3 days, or write to <a href="mailto:${EMAIL}" class="cta">${EMAIL}</a></p>
+        <p class="modal__lead">Tell me about your brand or product by filling in the form, or write to me directly at <a href="mailto:${EMAIL}" class="cta">${EMAIL}</a></p>
       </header>
       <form class="form modal__form" action="${ACTION}" method="post" novalidate>
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
