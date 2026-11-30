@@ -8,14 +8,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202611301111">
+  <link rel="stylesheet" href="styles.css?v=202611301118">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
-  <script>/* page-load intro: once per browser session, skipped with reduced motion */
-    (function(d){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('intro-seen'))return;sessionStorage.setItem('intro-seen','1')}catch(e){return}d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},7000)})(document.documentElement);</script>
+  <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
+    (function(d){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('intro-about'))return;sessionStorage.setItem('intro-about','1')}catch(e){return}d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},7000)})(document.documentElement);</script>
 </head>
 <body>
-  <div class="preloader" aria-hidden="true"><span class="preloader__word"></span><div class="preloader__curve"></div></div>
+  <div class="preloader" data-intro="About" aria-hidden="true"><span class="preloader__word"></span><div class="preloader__curve"></div></div>
 
   <header class="topbar">
     <nav class="nav" aria-label="Main">
@@ -166,11 +166,11 @@
     <p>© 2026 Lia Skurska</p>
     <a href="index.html#top">Back to home ↑</a>
   </footer>
-  <script src="about.js?v=202611301111"></script>
-  <script src="pillars.js?v=202611301111"></script>
-  <script src="modal.js?v=202611301111"></script>
-  <script src="preloader.js?v=202611301111" defer></script>
-  <script src="fade.js?v=202611301111" defer></script>
-  <script src="trail.js?v=202611301111" defer></script>
+  <script src="about.js?v=202611301118"></script>
+  <script src="pillars.js?v=202611301118"></script>
+  <script src="modal.js?v=202611301118"></script>
+  <script src="preloader.js?v=202611301118" defer></script>
+  <script src="fade.js?v=202611301118" defer></script>
+  <script src="trail.js?v=202611301118" defer></script>
 </body>
 </html>

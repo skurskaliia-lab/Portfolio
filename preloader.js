@@ -1,6 +1,7 @@
-// Page-load intro: "Hello" in a few languages flashes on a light panel,
-// then the panel slides up with a curved bottom edge and the page fades in.
-// Shown once per browser session (see the inline <head> script that sets html.has-intro).
+// Page-load intro. Home: "Hello" in a few languages flashes on a light panel.
+// Other pages: just the page name, briefly. Then the panel slides up with a curved
+// bottom edge and the page fades in. Each page shows it only the first time it loads
+// in a visit (see the inline <head> script that sets html.has-intro).
 (() => {
   const root = document.documentElement;
   const el = document.querySelector('.preloader');
@@ -11,9 +12,12 @@
   };
   if (!el || !root.classList.contains('has-intro')) { if (el) el.remove(); return; }
 
-  const WORDS = ['Hello', 'Вітаю', 'Ahoj', 'Bonjour', 'Ciao', 'Hola', 'Hallo', 'Cześć', 'Olá'];
+  const mode = el.dataset.intro || 'greetings';
+  const WORDS = mode === 'greetings'
+    ? ['Hello', 'Вітаю', 'Ahoj', 'Bonjour', 'Ciao', 'Hola', 'Hallo', 'Cześć', 'Olá']
+    : [mode];
   const word = el.querySelector('.preloader__word');
-  const FIRST = 900, NEXT = 170;
+  const FIRST = WORDS.length > 1 ? 900 : 650, NEXT = 170;
   let i = 0;
   word.textContent = WORDS[0];
   requestAnimationFrame(() => el.classList.add('is-on'));
