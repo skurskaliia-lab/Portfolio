@@ -25,9 +25,10 @@
   const R = 6;              // dot radius
   const TAIL_MS = 260;      // how long a point stays in the tail
   const MAX_W = 3.2;        // tail width next to the dot
-  const STIFF = 0.16, DAMP = 0.72;   // spring, tuned per 60 fps frame
+  const LAG = 55;           // ms: how far the dot trails the pointer (eased, never overshoots)
+  const STEP = 2;           // px: a new tail point only after the dot has moved this far
   const target = { x: -100, y: -100 };
-  const dot = { x: -100, y: -100, vx: 0, vy: 0 };
+  const dot = { x: -100, y: -100 };
   let tail = [];            // newest first: { x, y, t }
   let seen = false, show = 0, showTarget = 0, running = false, last = 0;
 
@@ -54,6 +55,7 @@
       for (let s = 0; s < 4; s++) {
         const t = s / 4, t2 = t * t, t3 = t2 * t;
         out.push({
+          t: p1.t + (p2.t - p1.t) * t,
           x: .5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
           y: .5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
         });
@@ -66,14 +68,25 @@
   function tick(now) {
     const k = Math.min(now - last, 50) / (1000 / 60);   // frames elapsed at 60 fps
     last = now;
-    const damp = Math.pow(DAMP, k);
-    dot.vx = (dot.vx + (target.x - dot.x) * STIFF * k) * damp;
-    dot.vy = (dot.vy + (target.y - dot.y) * STIFF * k) * damp;
-    dot.x += dot.vx * k; dot.y += dot.vy * k;
+    // critically damped easing: glides into the pointer and stops without any wobble
+    const e = 1 - Math.exp(-(k * 1000 / 60) / LAG);
+    dot.x += (target.x - dot.x) * e; dot.y += (target.y - dot.y) * e;
     show += (showTarget - show) * Math.min(1, 0.18 * k);
 
-    tail.unshift({ x: dot.x, y: dot.y, t: now });
-    tail = tail.filter(p => now - p.t < TAIL_MS);
+    // the head of the tail always sits on the dot; older points are kept only when the dot
+    // has really moved, so a slow or stopping cursor never adds jittery micro-segments
+    const head = { x: dot.x, y: dot.y, t: now };
+    if (tail.length > 1 && Math.hypot(tail[1].x - dot.x, tail[1].y - dot.y) < STEP) tail[0] = head;
+    else tail.unshift(head);
+    // drop expired points, but cut the last one exactly at TAIL_MS so the tail end
+    // retracts continuously instead of jumping one point at a time
+    let cut = tail.findIndex((p, i) => i > 0 && now - p.t >= TAIL_MS);
+    if (cut > 0) {
+      const a = tail[cut - 1], b = tail[cut];
+      const f = Math.min(1, Math.max(0, (now - TAIL_MS - a.t) / ((b.t - a.t) || -1)));
+      const end = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, t: now - TAIL_MS };
+      tail = tail.slice(0, cut); tail.push(end);
+    }
 
     const light = document.documentElement.dataset.theme === 'light';
     const ink = light ? '18,18,18' : '240,240,240', ring = light ? '120,120,120' : '140,140,140';
@@ -85,18 +98,23 @@
       if (n > 2) {
         // one filled ribbon: width tapers from the dot to nothing, normals from neighbours
         const L = [], Rt = [];
+        let px = 0, py = 0;
         for (let i = 0; i < n; i++) {
           const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)];
           let nx = -(b.y - a.y), ny = b.x - a.x;
-          const len = Math.hypot(nx, ny) || 1; nx /= len; ny /= len;
-          const half = MAX_W * Math.pow(1 - i / (n - 1), 1.2) / 2;
+          const len = Math.hypot(nx, ny);
+          // on near-zero segments keep the previous direction instead of a random one
+          if (len < 0.5) { nx = px; ny = py; } else { nx /= len; ny /= len; px = nx; py = ny; }
+          // width follows the point's age, not its index, so nothing re-scales when points expire
+          const age = Math.min(1, Math.max(0, (now - line[i].t) / TAIL_MS));
+          const half = MAX_W * Math.pow(1 - age, 1.2) / 2;
           L.push([line[i].x + nx * half, line[i].y + ny * half]);
           Rt.push([line[i].x - nx * half, line[i].y - ny * half]);
         }
         const head = line[0], end = line[n - 1];
         const g = ctx.createLinearGradient(head.x, head.y, end.x, end.y);
         g.addColorStop(0, `rgba(${ink},${0.6 * show})`);
-        g.addColorStop(1, `rgba(${ink},0)`);
+        g.addColorStop(1, `rgba(${ink},${0.6 * show * Math.max(0, 1 - (now - end.t) / TAIL_MS)})`);
         ctx.beginPath();
         ctx.moveTo(L[0][0], L[0][1]);
         for (let i = 1; i < n; i++) ctx.lineTo(L[i][0], L[i][1]);
@@ -115,7 +133,7 @@
       ctx.stroke();
     }
 
-    const settled = Math.abs(target.x - dot.x) < 0.1 && Math.abs(target.y - dot.y) < 0.1 &&
+    const settled = Math.abs(target.x - dot.x) < 0.05 && Math.abs(target.y - dot.y) < 0.05 &&
       Math.abs(showTarget - show) < 0.005 && tail.length <= 1;
     if (settled) { running = false; ctx.clearRect(0, 0, w, h); if (show > 0.01) drawDotOnly(); return; }
     requestAnimationFrame(tick);
