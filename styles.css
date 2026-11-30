@@ -1160,7 +1160,6 @@ html.has-intro .preloader {
   opacity: 0; transform: translateY(12px);
   transition: opacity .5s ease-out, transform .5s ease-out;
 }
-.preloader__word::before { content: ""; width: .22em; height: .22em; border-radius: 50%; background: currentColor; }
 .preloader.is-on .preloader__word { opacity: 1; transform: none; }
 html.intro-out .preloader { transform: translateY(-100%); }
 html.intro-out .preloader__curve { height: 0; }
