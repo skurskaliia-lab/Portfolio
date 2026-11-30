@@ -53,6 +53,8 @@
     if (tail.length > LEN) tail.pop();
 
     ctx.clearRect(0, 0, w, h);
+    const light = document.documentElement.dataset.theme === 'light';
+    const ink = light ? '20,20,20' : '235,235,235', fill = light ? '18,18,18' : '240,240,240', ring = light ? '120,120,120' : '140,140,140';
     if (show > 0.01) {
       ctx.lineCap = 'round';
       for (let i = 1; i < tail.length; i++) {
@@ -61,16 +63,16 @@
         ctx.moveTo(tail[i - 1].x, tail[i - 1].y);
         ctx.lineTo(tail[i].x, tail[i].y);
         ctx.lineWidth = Math.max(0.5, 3 * t);
-        ctx.strokeStyle = `rgba(235,235,235,${0.55 * t * show})`;
+        ctx.strokeStyle = `rgba(${ink},${0.55 * t * show})`;
         ctx.stroke();
       }
       const r = R * (0.4 + 0.6 * show);
       ctx.beginPath();
       ctx.arc(dot.x, dot.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(240,240,240,${show})`;
+      ctx.fillStyle = `rgba(${fill},${show})`;
       ctx.fill();
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = `rgba(140,140,140,${0.8 * show})`;
+      ctx.strokeStyle = `rgba(${ring},${0.8 * show})`;
       ctx.stroke();
     }
 
