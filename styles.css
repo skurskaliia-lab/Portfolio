@@ -1534,3 +1534,41 @@ html.js-fade :is(.ct-head, .ct-grid) { opacity: 0; filter: blur(10px); }
 /* ---------- 2026-11-30: no ornament; phones keep the theme toggle only in the side menu; no avatar tooltip on touch ---------- */
 @media (max-width: 768px) { .topbar .theme-toggle { display: none; } }
 @media (hover: none), (pointer: coarse) { .avatar-tip { display: none !important; } }
+
+/* =====================================================================
+   Type system (one set of styles for every page, header, menu, footer)
+   Sizes: only --fs-h1 / h2 / h3 / title / body / small.
+   Weights: 700 headlines, 500 sub-headings, labels, links & buttons, 400 running text.
+   ===================================================================== */
+:root {
+  --ls-h1: -.035em; --lh-h1: 1.02;
+  --ls-h2: -.025em; --lh-h2: 1.08;
+  --ls-h3: -.012em; --lh-h3: 1.25;
+  --lh-text: 1.5;
+  --ls-label: .08em;
+}
+/* H1: page headlines */
+.hero__title, .hero__title-text, .ct-head__title, .ab-do__name {
+  font-size: var(--fs-h1); font-weight: 700; letter-spacing: var(--ls-h1); line-height: var(--lh-h1);
+}
+/* H2: big menu links, big numbers, thank-you title */
+.side-menu__link, .ab-stats dt, .ct-done__title {
+  font-size: var(--fs-h2); font-weight: 700; letter-spacing: var(--ls-h2); line-height: var(--lh-h2);
+}
+/* H3: section counters, card titles, intro statement */
+.works__num, .work__title, .ab-me__big {
+  font-size: var(--fs-h3); font-weight: 500; letter-spacing: var(--ls-h3); line-height: var(--lh-h3);
+}
+/* Title: lead text (400) and question labels (500) */
+.hero__bio, .ct-q__input, .ct-q__select option { font-size: var(--fs-title); font-weight: 400; letter-spacing: 0; line-height: var(--lh-text); }
+.ct-q__label, .ct-q__chips legend { font-size: var(--fs-title); font-weight: 500; letter-spacing: 0; line-height: 1.4; }
+/* Body: running text (400), links & buttons (500) */
+.hero__status-text, .ab-do__text, .ab-do__aside, .ab-me p:not(.ab-label):not(.ab-me__big), .ct-done p, .ct-info li a { font-size: var(--fs-body); font-weight: 400; line-height: var(--lh-text); letter-spacing: 0; }
+.hnav__link, .cta, .socials a, .side-menu__socials a, .chip span, .ct-send__btn, .filter { font-size: var(--fs-body); font-weight: 500; letter-spacing: 0; }
+/* Small: uppercase labels + plain small text */
+.ab-label, .side-menu__label, .ct-info__label, .work__idx, .work__cat {
+  font-size: var(--fs-small); font-weight: 400; letter-spacing: var(--ls-label); text-transform: uppercase; line-height: var(--lh-text);
+}
+h1.ab-label { font-weight: 400; }
+.scroll-cue, .ab-do__num, .ct-q__num, .ab-stats dd, .footer, .footer a, .avatar-tip__inner, .ptr__text { font-size: var(--fs-small); letter-spacing: 0; line-height: var(--lh-text); }
+.scroll-cue, .ab-do__num, .ct-q__num, .ab-stats dd, .footer, .footer a { font-weight: 400; }
