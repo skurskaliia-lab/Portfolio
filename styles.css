@@ -1291,3 +1291,32 @@ a.avatar { cursor: pointer; }
   .avatar-wrap.is-tip .avatar-tip { opacity: 1; visibility: visible; transform: translateX(-12%) translateY(0) scale(1); }
   .avatar-tip__inner { transform: rotate(-7deg); font-size: var(--fs-small); padding: 5px 10px; }
 }
+
+/* ---------- Home mark: the ornament in the top-left corner links home ---------- */
+.home-mark {
+  position: absolute; left: calc(var(--gutter) + var(--frame)); top: 50%; translate: 0 -50%;
+  margin-top: calc(var(--frame) / 2 + 4px);
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+.home-mark__img {
+  width: 34px; height: 34px;
+  display: block;
+  animation: home-spin 24s linear infinite;
+  transition: scale .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+/* a slow constant turn says "alive"; hover speeds it up and the mark pops */
+.home-mark:hover .home-mark__img { scale: 1.18; animation-duration: 3s; }
+.home-mark:active .home-mark__img { scale: .9; }
+.home-mark:focus-visible { outline: 1.5px solid var(--text-muted); outline-offset: 2px; }
+@keyframes home-spin { to { rotate: 360deg; } }
+/* the mark is white; on the light theme it turns near-black */
+html[data-theme="light"] .home-mark__img { filter: invert(.93); }
+@media (max-width: 640px) {
+  .home-mark { width: 36px; height: 36px; left: calc(var(--frame) + 8px); margin-top: calc(var(--frame) / 2 + 3px); }
+  .home-mark__img { width: 28px; height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .home-mark__img { animation: none; } }
+@media (hover: none), (pointer: coarse) { .home-mark:hover .home-mark__img { scale: 1; animation-duration: 24s; } }

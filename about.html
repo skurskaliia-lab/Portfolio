@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0b0b0b">
   <script>/* theme before first paint: saved choice, dark by default */
     (function(d){var t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(e){}d.dataset.theme=t})(document.documentElement);</script>
-  <link rel="stylesheet" href="styles.css?v=202611301222">
+  <link rel="stylesheet" href="styles.css?v=202611301242">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
   <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
@@ -21,9 +21,7 @@
   <div class="preloader" data-intro="About" aria-hidden="true"><span class="preloader__word"></span><div class="preloader__curve"></div></div>
 
   <header class="topbar">
-    <nav class="nav" aria-label="Main">
-      <a href="index.html#top" class="nav__link">Home</a>
-    </nav>
+    <a href="index.html" class="home-mark" aria-label="Home"><img class="home-mark__img" src="logo.png" alt="" width="34" height="34"></a>
     <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
       <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
@@ -170,13 +168,13 @@
     <p>© 2026 Lia Skurska</p>
     <a href="index.html#top">Back to home ↑</a>
   </footer>
-  <script src="about.js?v=202611301222"></script>
-  <script src="pillars.js?v=202611301222"></script>
-  <script src="modal.js?v=202611301222"></script>
-  <script src="ptr.js?v=202611301222" defer></script>
-  <script src="theme.js?v=202611301222" defer></script>
-  <script src="preloader.js?v=202611301222" defer></script>
-  <script src="fade.js?v=202611301222" defer></script>
-  <script src="trail.js?v=202611301222" defer></script>
+  <script src="about.js?v=202611301242"></script>
+  <script src="pillars.js?v=202611301242"></script>
+  <script src="modal.js?v=202611301242"></script>
+  <script src="ptr.js?v=202611301242" defer></script>
+  <script src="theme.js?v=202611301242" defer></script>
+  <script src="preloader.js?v=202611301242" defer></script>
+  <script src="fade.js?v=202611301242" defer></script>
+  <script src="trail.js?v=202611301242" defer></script>
 </body>
 </html>
