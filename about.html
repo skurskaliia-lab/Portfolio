@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#1a1b1e">
   <script>/* theme before first paint: saved choice, dark by default */
     (function(d){var t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(e){}d.dataset.theme=t})(document.documentElement);</script>
-  <link rel="stylesheet" href="styles.css?v=202611301350">
+  <link rel="stylesheet" href="styles.css?v=202611301610">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
   <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
@@ -21,7 +21,6 @@
   <div class="preloader" data-intro="About" aria-hidden="true"><span class="preloader__word"></span><div class="preloader__curve"></div></div>
 
   <header class="topbar">
-    <a href="index.html" class="home-mark" aria-label="Home"><img class="home-mark__img" src="logo.png" alt="" width="34" height="34"></a>
     <nav class="hnav" aria-label="Main">
       <a href="index.html#works" class="hnav__link">Works</a>
       <a href="about.html" class="hnav__link">About</a>
@@ -42,22 +41,22 @@
           <span class="ab-do__num">01</span>
           <h2 class="ab-do__name">Branding.</h2>
           <p class="ab-do__text">Logo, colours, type and the rules that hold them together. An identity your team can actually use.</p>
-          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="branding" class="ab-do__go" aria-label="Ask about branding"><span>↗</span></a>
+          <a href="contact.html?service=branding" class="ab-do__go" aria-label="Ask about branding"><span>↗</span></a>
         </li>
         <li class="ab-do__row">
           <span class="ab-do__num">02</span>
           <h2 class="ab-do__name">Websites.</h2>
           <p class="ab-do__text">Landing pages and online stores where structure and copy hierarchy do the selling.</p>
-          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="website" class="ab-do__go" aria-label="Ask about websites"><span>↗</span></a>
+          <a href="contact.html?service=website" class="ab-do__go" aria-label="Ask about websites"><span>↗</span></a>
         </li>
         <li class="ab-do__row">
           <span class="ab-do__num">03</span>
           <h2 class="ab-do__name">Campaigns.</h2>
           <p class="ab-do__text">One idea, rolled out across social, ads, email and print, ready on launch day.</p>
-          <a href="mailto:skurskaliia@gmail.com" data-contact data-service="campaign" class="ab-do__go" aria-label="Ask about marketing campaigns"><span>↗</span></a>
+          <a href="contact.html?service=campaign" class="ab-do__go" aria-label="Ask about marketing campaigns"><span>↗</span></a>
         </li>
       </ol>
-      <p class="ab-do__aside">Need a consultation? <a href="mailto:skurskaliia@gmail.com" data-contact data-service="other" class="cta">Ask me</a></p>
+      <p class="ab-do__aside">Need a consultation? <a href="contact.html?service=other" class="cta">Ask me</a></p>
     </section>
 
     <!-- 4. About me -->
@@ -173,14 +172,13 @@
     <p>© 2026 Lia Skurska</p>
     <a href="index.html#top">Back to home ↑</a>
   </footer>
-  <script src="about.js?v=202611301350"></script>
-  <script src="pillars.js?v=202611301350"></script>
-  <script src="modal.js?v=202611301350"></script>
-  <script src="ptr.js?v=202611301350" defer></script>
-  <script src="menu.js?v=202611301350" defer></script>
-  <script src="theme.js?v=202611301350" defer></script>
-  <script src="preloader.js?v=202611301350" defer></script>
-  <script src="fade.js?v=202611301350" defer></script>
-  <script src="trail.js?v=202611301350" defer></script>
+  <script src="about.js?v=202611301610"></script>
+  <script src="pillars.js?v=202611301610"></script>
+  <script src="ptr.js?v=202611301610" defer></script>
+  <script src="menu.js?v=202611301610" defer></script>
+  <script src="theme.js?v=202611301610" defer></script>
+  <script src="preloader.js?v=202611301610" defer></script>
+  <script src="fade.js?v=202611301610" defer></script>
+  <script src="trail.js?v=202611301610" defer></script>
 </body>
 </html>

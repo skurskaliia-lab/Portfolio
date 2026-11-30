@@ -1530,3 +1530,7 @@ textarea.ct-q__input { min-height: 3.2em; line-height: 1.5; }
 }
 @media (hover: none), (pointer: coarse) { .ct-send__btn:hover { scale: 1; } .ct-info a:hover { background-size: 0 1px; } }
 html.js-fade :is(.ct-head, .ct-grid) { opacity: 0; filter: blur(10px); }
+
+/* ---------- 2026-11-30: no ornament; phones keep the theme toggle only in the side menu; no avatar tooltip on touch ---------- */
+@media (max-width: 768px) { .topbar .theme-toggle { display: none; } }
+@media (hover: none), (pointer: coarse) { .avatar-tip { display: none !important; } }
