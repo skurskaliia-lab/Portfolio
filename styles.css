@@ -1263,3 +1263,10 @@ html.ptr-on body::after, html.ptr-back body::after { opacity: calc(1 - var(--pul
 html.ptr-on .topbar, html.ptr-back .topbar { opacity: calc(1 - var(--pull, 0)); }
 html.ptr-on .topbar { transform: translateY(calc(var(--pull-px, 0px) * .35)); }
 html.ptr-back .ptr, html.ptr-back body::after, html.ptr-back .topbar { transition: opacity .3s ease-out, transform .3s ease-out; }
+
+/* ---------- Phones: no frame around the site (desktop and tablet keep it) ---------- */
+@media (max-width: 640px) {
+  :root { --frame: 0px; --frame-r: 0px; }
+  body::after { display: none; }
+  html { background: var(--bg); }
+}
