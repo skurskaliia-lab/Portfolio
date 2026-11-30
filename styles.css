@@ -1589,3 +1589,7 @@ h1.ab-label { font-weight: 400; }
 .ct-send__btn:active { scale: .98; }
 @media (max-width: 640px) { .ct-send__btn { width: 100%; justify-content: center; } }
 @media (hover: none), (pointer: coarse) { .ct-send__btn:hover { background: var(--text); } .ct-send__btn:hover .ct-send__arrow { translate: none; } }
+/* About stats: three items in one row at every width */
+.ab-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ab-stats div:nth-child(3) { border-left: 1px solid var(--ab-line); padding-left: 24px; }
+@media (max-width: 640px) { .ab-stats div:nth-child(3) { padding-left: 12px; } }
