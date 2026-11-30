@@ -1572,3 +1572,20 @@ html.js-fade :is(.ct-head, .ct-grid) { opacity: 0; filter: blur(10px); }
 h1.ab-label { font-weight: 400; }
 .scroll-cue, .ab-do__num, .ct-q__num, .ab-stats dd, .footer, .footer a, .avatar-tip__inner, .ptr__text { font-size: var(--fs-small); letter-spacing: 0; line-height: var(--lh-text); }
 .scroll-cue, .ab-do__num, .ct-q__num, .ab-stats dd, .footer, .footer a { font-weight: 400; }
+
+/* Contact submit: a pill like the rest of the site's buttons (replaces the round stamp) */
+.ct-send { height: auto; margin-top: clamp(28px, 4.5vh, 44px); }
+.ct-send::before { display: none; }
+.ct-send__btn {
+  position: static; translate: none; width: auto; aspect-ratio: auto;
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 52px; padding: 0 26px; border-radius: var(--r-pill);
+  background: var(--text); color: var(--bg); font-size: var(--fs-body); font-weight: 500;
+  transition: background .25s, color .25s, opacity .2s;
+}
+.ct-send__arrow { display: inline-block; transition: translate .35s cubic-bezier(.3, 1.4, .5, 1); }
+.ct-send__btn:hover { scale: 1; background: var(--text-soft); }
+.ct-send__btn:hover .ct-send__arrow { translate: 4px 0; }
+.ct-send__btn:active { scale: .98; }
+@media (max-width: 640px) { .ct-send__btn { width: 100%; justify-content: center; } }
+@media (hover: none), (pointer: coarse) { .ct-send__btn:hover { background: var(--text); } .ct-send__btn:hover .ct-send__arrow { translate: none; } }
