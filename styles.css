@@ -1270,3 +1270,24 @@ html.ptr-back .ptr, html.ptr-back body::after, html.ptr-back .topbar { transitio
   body::after { display: none; }
   html { background: var(--bg); }
 }
+
+/* ---------- Hero: photo links to About, scroll cue at the bottom ---------- */
+.hero { position: relative; }
+a.avatar { cursor: pointer; }
+.scroll-cue {
+  position: absolute; left: 50%; bottom: clamp(24px, 5vh, 48px); translate: -50% 0;
+  display: inline-flex; flex-direction: column; align-items: center; gap: 10px;
+  color: var(--text-muted); font-size: var(--fs-small); letter-spacing: .02em;
+  transition: color .2s;
+}
+.scroll-cue:hover { color: var(--text); }
+.scroll-cue svg { animation: cue-bob 1.8s ease-in-out infinite; }
+@keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } }
+
+/* touch screens: there is no hover, so the "Click to learn more" note is always shown, tilted left */
+@media (hover: none), (pointer: coarse) {
+  .avatar-wrap .avatar-tip,
+  .avatar-wrap.is-tip .avatar-tip { opacity: 1; visibility: visible; transform: translateX(-12%) translateY(0) scale(1); }
+  .avatar-tip__inner { transform: rotate(-7deg); font-size: var(--fs-small); padding: 5px 10px; }
+}
