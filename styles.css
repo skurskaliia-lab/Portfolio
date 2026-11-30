@@ -913,7 +913,7 @@ html.modal-open { overflow: hidden; }
 .ab-do { max-width: 1440px; margin: 0 auto; padding: clamp(80px, 14vh, 160px) var(--gutter); }
 .ab-do__list { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--ab-line); }
 .ab-do__row { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1.3fr) minmax(0, 1fr) 72px; align-items: center; gap: 24px; padding: clamp(24px, 4vh, 44px) 0; border-bottom: 1px solid var(--ab-line); isolation: isolate; }
-.ab-do__row::before { content: ""; position: absolute; inset: 0 -2vw; z-index: -1; opacity: 0; transition: opacity .5s;
+.ab-do__row::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .5s;
   background: radial-gradient(60% 120% at var(--mx, 30%) 50%, rgba(255,255,255,.09), rgba(255,255,255,.03) 40%, transparent 70%); }
 .ab-do__row:hover::before { opacity: 1; }
 .ab-do__num { font-size: var(--fs-small); color: var(--ab-dim); }
