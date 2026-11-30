@@ -7,7 +7,7 @@
   root.classList.add('fade-ready');
   const SEL = [
     '.nav', '.hero__main', '.socials', '.works__head', '.works__viewport',
-    '.ab-label', '.pillars__head', '.footer',
+    '.ab-label', '.pillars__head', '.footer', '.ct-head', '.ct-grid',
   ].join(',');
   const els = [...document.querySelectorAll(SEL)];
   if (!els.length) { root.classList.remove('js-fade'); return; }

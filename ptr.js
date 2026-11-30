@@ -16,7 +16,7 @@
   let y0 = 0, x0 = 0, pull = 0, state = 'idle'; // idle | maybe | pulling | done
 
   const blocked = () =>
-    root.classList.contains('modal-open') || root.classList.contains('has-intro') || window.scrollY > 0;
+    root.classList.contains('modal-open') || root.classList.contains('menu-open') || root.classList.contains('has-intro') || window.scrollY > 0;
 
   const set = d => {
     pull = d;
