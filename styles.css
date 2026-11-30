@@ -1247,3 +1247,19 @@ html[data-theme="light"] .pillar__card {
 /* preloader: dark panel, light words */
 html[data-theme="light"] .preloader { color: #f4f4f2; }
 @media (hover: none), (pointer: coarse) { .theme-toggle:hover { background: transparent; color: var(--text-muted); } }
+
+/* ---------- Pull to refresh (ptr.js, touch screens) ---------- */
+.ptr {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 150;
+  display: flex; justify-content: center;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+  pointer-events: none;
+  opacity: var(--pull, 0);
+  transform: translateY(calc(-100% + var(--pull-px, 0px)));
+}
+.ptr__text { font-size: var(--fs-small); font-weight: 500; letter-spacing: .02em; color: var(--text-muted); transition: color .2s; }
+.ptr.is-ready .ptr__text, .ptr.is-loading .ptr__text { color: var(--text); }
+html.ptr-on body::after, html.ptr-back body::after { opacity: calc(1 - var(--pull, 0)); }
+html.ptr-on .topbar, html.ptr-back .topbar { opacity: calc(1 - var(--pull, 0)); }
+html.ptr-on .topbar { transform: translateY(calc(var(--pull-px, 0px) * .35)); }
+html.ptr-back .ptr, html.ptr-back body::after, html.ptr-back .topbar { transition: opacity .3s ease-out, transform .3s ease-out; }
