@@ -170,26 +170,25 @@
   /* =====================================================================
      1. Spiral
      ===================================================================== */
-  const SLOTS = 10;                    // cards on screen at once, and cards per scroll loop
+  const SLOTS = 18;                    // cards drawn at once (even); the outer ones are just off screen
   const STEP = 80 * Math.PI / 180;     // angle between neighbours
-  const VSTEP = .285;                  // height between neighbours (half the screen = 1)
+  const VSTEP = .19;                   // height between neighbours (half the screen = 1)
   const CAM = 4;                       // camera distance
   const spiral = createGL(canvas, `
-    in vec2 uv; out vec2 v; out float bend; out float depth; out float facing;
+    in vec2 uv; out vec2 v; out float depth; out float facing;
     uniform vec2 size; uniform float R, ang, y, aspect, flat_, bulge; uniform vec2 tilt;
     void main(){
       v = vec2(uv.x, 1. - uv.y);
       vec2 q = uv * 2. - 1., p = (uv - .5) * size;
       if (flat_ < .5) p *= 1. + bulge * .16 * (1. - q.yx * q.yx);         // convex: the sides bow out; concave: they bow in
       float Y = y + p.y;
-      // the cards stand on a sphere around the photo: cards near the poles are closer to the axis. Mostly
-      // the whole card moves in (y), only a little of the curve goes into the card itself (Y)
-      float ys = mix(y, Y, .25), r = R * (1.05 - .2 * min(ys * ys, 1.3)) + bulge * .16 * min(1., R) * (1. - q.x * q.x) * (1. - q.y * q.y);
-      float a = ang + p.x / R, z0 = r * cos(a), sy = abs(Y) * ${CAM}. / (${CAM}. - z0);
-      // at the very top and bottom of the screen a card is pulled out sideways like a bell
-      float g = min(max(0., sy - .74) / .26, 1.7) * (1. - flat_);
-      bend = g;
-      vec3 P = flat_ > .5 ? vec3(p.x, Y, 0.) : vec3(r * sin(a) * (1. + g * g * .45), Y, z0);
+      // the cards stand on a sphere around the photo: a card near the poles is closer to the axis.
+      // The whole card moves in (y), so it keeps its shape; it is only half as curved as the ring.
+      float r = R * (1.05 - .2 * min(y * y, 1.3)) + bulge * .16 * min(1., R) * (1. - q.x * q.x) * (1. - q.y * q.y);
+      float a = ang + p.x / R;
+      vec2 ring = r * vec2(sin(a), cos(a)), plane = r * vec2(sin(ang), cos(ang)) + p.x * vec2(cos(ang), -sin(ang)), xz = mix(plane, ring, .5);
+      a = mix(ang, a, .5);
+      vec3 P = flat_ > .5 ? vec3(p.x, Y, 0.) : vec3(xz.x, Y, xz.y);
       depth = flat_ > .5 ? 1. : cos(a);
       float cx = cos(tilt.x), sx = sin(tilt.x), cy = cos(tilt.y), sn = sin(tilt.y);
       P = vec3(P.x * cx + P.z * sx, P.y, -P.x * sx + P.z * cx);
@@ -200,23 +199,16 @@
       float w = ${CAM}. - P.z;
       gl_Position = vec4(P.x * ${CAM}. / aspect, P.y * ${CAM}., (w - 3.) * .2 * w, w);
     }`, FRAG_LIB + `
-    in vec2 v; in float bend; in float depth; in float facing; out vec4 o;
+    in vec2 v; in float depth; in float facing; out vec4 o;
     uniform vec3 bg; uniform float alpha, flat_;
     void main(){
       float cut = corners(v);
       vec2 p = v; if (flat_ < .5 && facing < 0.) p.x = 1. - p.x;     // the back of a card reads normally too
       p = cover(p);
       if (flat_ > .5) { o = texture(map, p) * alpha; return; }
-      vec3 c; float b = clamp(bend * 1.15 - .1, 0., 1.);
-      if (b > .01) {                                          // soft blur + slight colour split at the edges
-        float l = b * 6., s = b * .06; c = vec3(0.);
-        for (int i = 0; i < 12; i++) { float t = float(i) * 2.4; vec2 q = p + vec2(cos(t), sin(t) * 1.8) * s * sqrt(float(i + 1) / 12.);
-          c += vec3(textureLod(map, q + vec2(0., s * .7), l).r, textureLod(map, q, l).g, textureLod(map, q - vec2(0., s * .7), l).b); }
-        c /= 12.;
-      } else c = texture(map, p).rgb;
+      vec3 c = texture(map, p).rgb;
       c = mix(c, bg, .5 * smoothstep(.25, -.7, depth));     // cards at the back sink into the page
-      float e = b * .45; float edge = e > .01 ? smoothstep(0., e, min(min(v.x, 1. - v.x), min(v.y, 1. - v.y) + .15)) : 1.;
-      float k = cut * alpha * mix(1., edge, b) * (1. - smoothstep(1.05, 1.6, bend));
+      float k = cut * alpha;
       if (k < .004) discard;
       o = vec4(c * k, k);
     }`);
@@ -242,8 +234,8 @@
   const measure = () => {
     W = canvas.clientWidth; H = canvas.clientHeight; aspect = W / H;
     portrait = small.matches;                                // phones and upright tablets: smaller cards, a wider ring that runs off the sides
-    if (portrait) { cw = clamp(aspect * .86, .36, .6); ch = cw * 55 / 85; R = clamp(aspect * 1.2, .5, .95); }
-    else { cw = Math.min(.64, aspect * .42); ch = cw * 55 / 85; R = clamp(aspect * .62, .5, 1.12); }
+    if (portrait) { cw = clamp(aspect * .74, .32, .52); ch = cw * 55 / 85; R = clamp(aspect * 1.2, .5, .95); }
+    else { cw = Math.min(.54, aspect * .35); ch = cw * 55 / 85; R = clamp(aspect * .62, .5, 1.12); }
   };
 
   // The page itself does not scroll: wheel, swipe and keys turn the spiral, so it never ends.
