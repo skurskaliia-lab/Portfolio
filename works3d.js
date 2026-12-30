@@ -21,8 +21,7 @@
     title: el.querySelector('button').textContent.trim(),
     cat: el.dataset.cat,
     catName: el.dataset.catName,
-    client: el.dataset.client,
-    year: el.dataset.year,
+    text: (el.querySelector('p') || {}).textContent || '',
     label: (el.dataset.art || '').split('|'),
     images: (el.dataset.images || '').split(',').map(s => s.trim()).filter(Boolean),
   }));
@@ -415,19 +414,19 @@
     const el = document.createElement('div');
     el.className = 'case';
     el.hidden = true;
-    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'case-title');
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'case-title'); el.setAttribute('aria-describedby', 'case-text');
     el.innerHTML = `
       <div class="case__shade"></div>
       <div class="case__panel" tabindex="-1">
         <button class="case__close" type="button" aria-label="Close case"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg></button>
         <h2 class="case__title" id="case-title"></h2>
         <div class="case__stage"><canvas class="case__canvas" role="img"></canvas></div>
-        <dl class="case__meta"></dl>
+        <div class="case__text" id="case-text"></div>
         <div class="case__nav"><button type="button" data-go="-1"><span aria-hidden="true">←</span> Previous</button><button type="button" data-go="1">Next <span aria-hidden="true">→</span></button></div>
       </div>`;
     document.body.appendChild(el);
     const $ = s => el.querySelector(s);
-    const shade = $('.case__shade'), panel = $('.case__panel'), stage = $('.case__stage'), cv = $('.case__canvas'), title = $('.case__title'), meta = $('.case__meta'), closeBtn = $('.case__close'), nav = $('.case__nav');
+    const shade = $('.case__shade'), panel = $('.case__panel'), stage = $('.case__stage'), cv = $('.case__canvas'), title = $('.case__title'), text = $('.case__text'), closeBtn = $('.case__close'), nav = $('.case__nav');
     const api = { isOpen: false };
     let scene = null, items = [], cur = null, opener = null, frame = 0, y = 0, to = 0, bend = 0, busy = false, token = 0;
 
@@ -477,11 +476,7 @@
       cur = c; const my = ++token;
       title.innerHTML = ''; title.setAttribute('aria-label', c.title);
       c.title.split(' ').forEach((wd, i) => { if (i) title.append(' '); const m = document.createElement('span'), s = document.createElement('span'); m.className = 'case__mask'; m.setAttribute('aria-hidden', 'true'); s.textContent = wd; m.append(s); title.append(m); });
-      meta.innerHTML = '';
-      [['Client', c.client], ['Category', c.catName], ['Year', c.year]].filter(p => p[1]).forEach(([k, val]) => {
-        const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-        dt.textContent = k; dd.textContent = val; row.append(dt, dd); meta.append(row);
-      });
+      text.innerHTML = ''; const para = document.createElement('p'); para.textContent = c.text; text.append(para);
       cv.setAttribute('aria-label', `Images of ${c.title}`);
       if (!scene) return;
       drop(); y = to = -Math.max(12, cv.clientWidth * .03); bend = 0;   // start one gap below the top edge
@@ -497,7 +492,7 @@
     const OUT = 'cubic-bezier(.16, 1, .3, 1)', INOUT = 'cubic-bezier(.65, 0, .25, 1)';
     const anim = (n, kf, o) => { const a = n.animate(reduce ? [{ opacity: kf[0].opacity ?? 0 }, { opacity: 1 }].slice(o.out ? 0 : undefined) : kf, { fill: 'both', ...o, out: undefined, ...(reduce ? { duration: 1, delay: 0 } : {}) }); return a; };
     const textIn = delay => {
-      [...title.querySelectorAll('.case__mask > span'), ...meta.querySelectorAll('dt, dd')].forEach((s, i) => anim(s, [{ transform: 'translateY(100%)', clipPath: 'inset(0 0 100% 0)' }, { transform: 'translateY(0%)', clipPath: 'inset(0 0 0% 0)' }], { duration: 650, delay: delay + i * 35, easing: OUT }));
+      [...title.querySelectorAll('.case__mask > span'), ...text.querySelectorAll('p')].forEach((s, i) => anim(s, [{ transform: 'translateY(100%)', clipPath: 'inset(0 0 100% 0)' }, { transform: 'translateY(0%)', clipPath: 'inset(0 0 0% 0)' }], { duration: 650, delay: delay + i * 35, easing: OUT }));
     };
     const imageIn = (delay, dur) => {
       anim(stage, [
@@ -533,7 +528,7 @@
       if (!api.isOpen || busy) return;
       busy = true;
       const o = { duration: reduce ? 1 : 180, fill: 'both', easing: 'ease-out' };
-      [title, meta, closeBtn, nav].forEach(n => n.animate([{ opacity: 1 }, { opacity: 0 }], o));
+      [title, text, closeBtn, nav].forEach(n => n.animate([{ opacity: 1 }, { opacity: 0 }], o));
       if (!reduce) {
         cv.animate([{ filter: 'blur(0px)' }, { filter: 'blur(18px)' }], { duration: 300, fill: 'both' });
         stage.animate([{ clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1 }, { clipPath: 'inset(34% 45% 34% 7% round 90px)', opacity: 1, offset: .8 }, { clipPath: 'inset(45% 70% 45% 7% round 90px)', opacity: 0 }], { duration: 380, fill: 'both', easing: INOUT });
@@ -543,7 +538,7 @@
         el.hidden = true; api.isOpen = false; busy = false; token++;
         root.classList.remove('case-open');
         live().forEach(a => a.cancel());
-        [title, meta, closeBtn, nav, cv, stage, panel, shade].forEach(n => n.getAnimations().forEach(a => a.cancel()));
+        [title, text, closeBtn, nav, cv, stage, panel, shade].forEach(n => n.getAnimations().forEach(a => a.cancel()));
         if (scene) drop();
         if (opener && opener.focus) opener.focus({ preventScroll: true });
         kick();
@@ -554,7 +549,7 @@
       busy = true;
       const next = list[mod(list.indexOf(cur) + d, list.length)];
       const t = reduce ? 1 : 240;
-      const outs = [title, meta].map(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t, fill: 'both' }));
+      const outs = [title, text].map(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t, fill: 'both' }));
       const s = stage.animate([{ clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1 }, { clipPath: 'inset(20% 30% 20% 20% round 80px)', opacity: 0 }], { duration: t, fill: 'both', easing: 'ease-in' });
       s.finished.then(() => { outs.concat(s).forEach(a => a.cancel()); fill(next); imageIn(0, 620); textIn(80); busy = false; }, () => {});
     };
