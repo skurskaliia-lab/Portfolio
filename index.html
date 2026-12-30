@@ -96,7 +96,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:wdth,wght@25..151,400..700&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#fcfcfb">
-  <link rel="stylesheet" href="styles.css?v=202612302000">
+  <link rel="stylesheet" href="styles.css?v=202612302030">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
   <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
@@ -143,26 +143,27 @@
       </section>
     </div>
 
-    <!-- PLACEHOLDER WORKS: replace the title, data-client and data-year, and add
-         data-images="cover.webp, image-2.webp, ..." (first one = card in the spiral) -->
-    <ol class="works__list" data-placeholder>
-          <li class="work" data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Social|Posts"><button type="button">Project One</button></li>
-          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="Static|Ads"><button type="button">Project Two</button></li>
-          <li class="work" data-cat="web" data-cat-name="Websites" data-client="Client name" data-year="Year" data-art="Landing|Page"><button type="button">Project Three</button></li>
-          <li class="work" data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Reels &amp;|Stories"><button type="button">Project Four</button></li>
-          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="Video|Ads"><button type="button">Project Five</button></li>
-          <li class="work" data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Visual|Identity"><button type="button">Project Six</button></li>
-          <li class="work" data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Carousel|Series"><button type="button">Project Seven</button></li>
-          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="Banner|Set"><button type="button">Project Eight</button></li>
-          <li class="work" data-cat="web" data-cat-name="Websites" data-client="Client name" data-year="Year" data-art="Online|Store"><button type="button">Project Nine</button></li>
-          <li class="work" data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Content|Grid"><button type="button">Project Ten</button></li>
-          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="Launch|Campaign"><button type="button">Project Eleven</button></li>
-          <li class="work" data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Logo &amp;|Brand Book"><button type="button">Project Twelve</button></li>
-          <li class="work" data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Story|Set"><button type="button">Project Thirteen</button></li>
-          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="UGC|Ads"><button type="button">Project Fourteen</button></li>
-          <li class="work" data-cat="web" data-cat-name="Websites" data-client="Client name" data-year="Year" data-art="Portfolio|Site"><button type="button">Project Fifteen</button></li>
-          <li class="work" data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Cover|Design"><button type="button">Project Sixteen</button></li>
-          <li class="work" data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Brand|Refresh"><button type="button">Project Seventeen</button></li>
+    <!-- CASES. A real case: title in the button, data-client / data-year (leave out if unknown),
+         data-images="cover, image 2, ..." and data-ratio = cover width / height.
+         Items with data-placeholder are still made up: replace them. -->
+    <ol class="works__list">
+          <li class="work" data-cat="social" data-cat-name="Social Media" data-ratio="0.800" data-images="assets/works/philosophy-1.webp, assets/works/philosophy-2.webp, assets/works/philosophy-3.webp, assets/works/philosophy-4.webp, assets/works/philosophy-5.webp, assets/works/philosophy-6.webp, assets/works/philosophy-7.webp, assets/works/philosophy-8.webp, assets/works/philosophy-9.webp, assets/works/philosophy-10.webp"><button type="button">Philosophical Lecture Hall</button></li>
+          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Rubikon" data-ratio="0.562" data-images="assets/works/rubikon-1.webp"><button type="button">International Bus Travel</button></li>
+          <li class="work" data-cat="web" data-cat-name="Websites" data-client="Ceres (concept)" data-ratio="1.540" data-images="assets/works/ceres-1.webp, assets/works/ceres-2.webp, assets/works/ceres-3.webp, assets/works/ceres-4.webp, assets/works/ceres-5.webp, assets/works/ceres-6.webp, assets/works/ceres-7.webp, assets/works/ceres-8.webp, assets/works/ceres-9.webp, assets/works/ceres-10.webp"><button type="button">Ceres</button></li>
+          <li class="work" data-cat="social" data-cat-name="Social Media" data-ratio="0.800" data-images="assets/works/business-learning-1.webp, assets/works/business-learning-2.webp, assets/works/business-learning-3.webp, assets/works/business-learning-4.webp, assets/works/business-learning-5.webp, assets/works/business-learning-6.webp, assets/works/business-learning-7.webp, assets/works/business-learning-8.webp, assets/works/business-learning-9.webp, assets/works/business-learning-10.webp"><button type="button">Business Learning Platform</button></li>
+          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Greenville Park" data-ratio="0.562" data-images="assets/works/greenville-1.webp"><button type="button">Business-Class Apartments</button></li>
+          <li class="work" data-cat="branding" data-cat-name="Branding" data-client="Band Bureau" data-ratio="1.777" data-images="assets/works/band-bureau-1.webp, assets/works/band-bureau-2.webp, assets/works/band-bureau-3.webp, assets/works/band-bureau-4.webp, assets/works/band-bureau-5.webp, assets/works/band-bureau-6.webp, assets/works/band-bureau-7.webp"><button type="button">Band Bureau</button></li>
+          <li class="work" data-cat="social" data-cat-name="Social Media" data-ratio="0.800" data-images="assets/works/english-school-1.webp, assets/works/english-school-2.webp, assets/works/english-school-3.webp, assets/works/english-school-4.webp, assets/works/english-school-5.webp, assets/works/english-school-6.webp, assets/works/english-school-7.webp, assets/works/english-school-8.webp, assets/works/english-school-9.webp"><button type="button">English Language School</button></li>
+          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Carzrent" data-ratio="0.562" data-images="assets/works/carzrent-1.webp"><button type="button">Car Rental</button></li>
+          <li class="work" data-placeholder data-cat="web" data-cat-name="Websites" data-client="Client name" data-year="Year" data-art="Online|Store"><button type="button">Project One</button></li>
+          <li class="work" data-cat="social" data-cat-name="Social Media" data-ratio="0.800" data-images="assets/works/collages-1.webp, assets/works/collages-2.webp, assets/works/collages-3.webp, assets/works/collages-4.webp, assets/works/collages-5.webp, assets/works/collages-6.webp, assets/works/collages-7.webp, assets/works/collages-8.webp, assets/works/collages-9.webp, assets/works/collages-10.webp"><button type="button">Collages&nbsp;&amp; Illustrations</button></li>
+          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Astotec" data-ratio="0.562" data-images="assets/works/warehouse-1.webp"><button type="button">Warehouse Recruitment</button></li>
+          <li class="work" data-placeholder data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Visual|Identity"><button type="button">Project Two</button></li>
+          <li class="work" data-placeholder data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Reels &amp;|Stories"><button type="button">Project Three</button></li>
+          <li class="work" data-placeholder data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="UGC|Ads"><button type="button">Project Four</button></li>
+          <li class="work" data-placeholder data-cat="web" data-cat-name="Websites" data-client="Client name" data-year="Year" data-art="Portfolio|Site"><button type="button">Project Five</button></li>
+          <li class="work" data-placeholder data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Story|Set"><button type="button">Project Six</button></li>
+          <li class="work" data-placeholder data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Logo &amp;|Brand Book"><button type="button">Project Seven</button></li>
         </ol>
   </main>
 
@@ -177,11 +178,11 @@
   </footer>
 
 
-  <script src="works3d.js?v=202612302000" defer></script>
-  <script src="menu.js?v=202612302000" defer></script>
-  <script src="overlay.js?v=202612302000" defer></script>
-  <script src="contact.js?v=202612302000" defer></script>
-  <script src="preloader.js?v=202612302000" defer></script>
-  <script src="fade.js?v=202612302000" defer></script>
+  <script src="works3d.js?v=202612302030" defer></script>
+  <script src="menu.js?v=202612302030" defer></script>
+  <script src="overlay.js?v=202612302030" defer></script>
+  <script src="contact.js?v=202612302030" defer></script>
+  <script src="preloader.js?v=202612302030" defer></script>
+  <script src="fade.js?v=202612302030" defer></script>
 </body>
 </html>
