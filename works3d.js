@@ -1,0 +1,535 @@
+// Works: a 3D spiral of case cards that turns with the page scroll and never ends,
+// plus the case popup (window that grows out of the centre, images that bend while scrolling).
+//
+// Cases live in index.html as <li class="work">. To use real pictures add
+//   data-images="assets/case-1/cover.webp, assets/case-1/2.webp"
+// The first picture is the card in the spiral. Without data-images a placeholder is drawn.
+(() => {
+  const section = document.querySelector('.works');
+  const canvas = document.querySelector('.works__canvas');
+  if (!section || !canvas) return;
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mod = (a, n) => ((a % n) + n) % n;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const pad = n => String(n).padStart(2, '0');
+
+  /* ---------- Cases ---------- */
+  const cases = [...section.querySelectorAll('.work')].map((el, i) => ({
+    el, i,
+    btn: el.querySelector('button'),
+    title: el.querySelector('button').textContent.trim(),
+    cat: el.dataset.cat,
+    catName: el.dataset.catName,
+    client: el.dataset.client,
+    year: el.dataset.year,
+    label: (el.dataset.art || '').split('|'),
+    images: (el.dataset.images || '').split(',').map(s => s.trim()).filter(Boolean),
+  }));
+  let list = cases;
+
+  /* ---------- Placeholder pictures (drawn, no files) ---------- */
+  const ART = [
+    ['#f1efe9', '#d3cec1', '#141414'], ['#ff5a36', '#b3200b', '#fff3ec'],
+    ['#2b48ff', '#0e1a7a', '#e6eaff'], ['#4a4b52', '#101013', '#f2f2f2'],
+    ['#ffd23f', '#f29f05', '#231a00'], ['#18b67b', '#0a5c3d', '#e8fff5'],
+    ['#f5b8d0', '#d76a9b', '#2a0a18'], ['#c9b8ff', '#6b4fd8', '#140a33'],
+    ['#35302a', '#0c0a08', '#e9e4d8'], ['#9fe0ff', '#2c8fd1', '#04243a'],
+  ];
+  const RATIOS = [85 / 55, 16 / 10, 1, 85 / 55, 4 / 5];
+  function placeholder(c, v, ratio) {
+    const [a, b, ink] = ART[c.i % ART.length];
+    const w = ratio >= 1 ? 1100 : 800, h = Math.round(w / ratio);
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const x = cv.getContext('2d');
+    const flip = v % 2 === 1;
+    const g = x.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, flip ? b : a); g.addColorStop(1, flip ? a : b);
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const m = w * .06;
+    x.fillStyle = x.strokeStyle = ink;
+    const text = (s, px, py, size, align = 'left', weight = 700) => {
+      x.font = `${weight} ${size}px Roboto, system-ui, sans-serif`;
+      x.textAlign = align; x.textBaseline = 'alphabetic'; x.fillText(s, px, py);
+    };
+    const big = (lines, size, cx, cy) => {
+      x.save(); if ('letterSpacing' in x) x.letterSpacing = -size * .035 + 'px';
+      lines.forEach((l, i) => text(l.toUpperCase(), cx, cy + (i - (lines.length - 1) / 2) * size * .94 + size * .36, size, 'center'));
+      x.restore();
+    };
+    x.lineWidth = 3;
+    if (v === 0) {
+      big(c.label, Math.min(w, h * 1.5) * .17, w / 2, h / 2);
+      text(pad(c.i + 1), m, h - m, w * .026, 'left', 500);
+      text(c.catName, w - m, h - m, w * .026, 'right', 500);
+    } else if (v === 1) {                       // a page wireframe
+      x.globalAlpha = .9; x.beginPath(); x.roundRect(m * 1.6, m * 1.6, w - m * 3.2, h, 22); x.stroke();
+      x.globalAlpha = .22;
+      x.beginPath(); x.roundRect(m * 2.4, m * 4.2, w * .42, h * .1, 10); x.roundRect(m * 2.4, m * 6.6, w * .3, h * .1, 10);
+      x.roundRect(m * 2.4, h * .82, w - m * 4.8, h, 14); x.fill();
+      x.beginPath(); x.roundRect(w * .58, m * 4.2, w * .42 - m * 2.4, h * .42, 14); x.fill();
+      x.globalAlpha = .9; for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(m * 2.6 + i * 26, m * 2.6, 7, 0, 7); x.fill(); }
+    } else if (v === 2) {                       // rings
+      x.globalAlpha = .85; for (let i = 1; i < 9; i++) { x.beginPath(); x.arc(w * .5, h * .5, i * w * .075, 0, 7); x.stroke(); }
+      x.globalAlpha = 1; x.beginPath(); x.arc(w * .5, h * .5, w * .15, 0, 7); x.fill();
+    } else if (v === 3) {                       // big number
+      big([pad(c.i + 1)], h * .92, w / 2, h / 2);
+    } else {                                    // tiles
+      const n = 4, s = (w - m * 2) / n;
+      for (let r = 0; r * s < h; r++) for (let k = 0; k < n; k++) {
+        x.globalAlpha = (r + k + c.i) % 3 === 0 ? .9 : .14;
+        x.beginPath();
+        (r + k) % 2 ? x.arc(m + (k + .5) * s, m + (r + .5) * s, s * .44, 0, 7) : x.roundRect(m + k * s + s * .06, m + r * s + s * .06, s * .88, s * .88, 14);
+        x.fill();
+      }
+    }
+    return cv;
+  }
+  const loadImage = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+
+  /* ---------- Tiny WebGL helper ---------- */
+  const SEG = 28;
+  function createGL(cv, vert, frag) {
+    const gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
+    if (!gl) return null;
+    const sh = (type, src) => {
+      const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+      return s;
+    };
+    const api = { gl, u: {} };
+    api.init = () => {
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, vert)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
+      gl.bindAttribLocation(prog, 0, 'uv');
+      gl.linkProgram(prog); gl.useProgram(prog);
+      api.u = {};
+      const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS) || 0;
+      for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(prog, i).name; api.u[nm] = gl.getUniformLocation(prog, nm); }
+      const v = [], ix = [];
+      for (let y = 0; y <= SEG; y++) for (let x = 0; x <= SEG; x++) v.push(x / SEG, y / SEG);
+      for (let y = 0; y < SEG; y++) for (let x = 0; x < SEG; x++) { const a = y * (SEG + 1) + x, b = a + SEG + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    };
+    api.texture = src => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const an = gl.getExtension('EXT_texture_filter_anisotropic');
+      if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      return { t, ratio: src.width / src.height };
+    };
+    api.size = () => {
+      const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      gl.viewport(0, 0, w, h);
+    };
+    api.clear = () => { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); };
+    api.quad = tex => { gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, tex.t); gl.drawElements(gl.TRIANGLES, SEG * SEG * 6, gl.UNSIGNED_SHORT, 0); };
+    api.init();
+    return api;
+  }
+  // rounded corners + "object-fit: cover", shared by both scenes
+  const FRAG_LIB = `
+    uniform sampler2D map; uniform vec2 size; uniform float ratio; uniform float radius;
+    vec2 cover(vec2 p){ float r = size.x / size.y; vec2 s = r > ratio ? vec2(1., ratio / r) : vec2(r / ratio, 1.); return (p - .5) * s + .5; }
+    float corners(vec2 p){ vec2 q = abs(p - .5) * size - size * .5 + radius; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - radius; float w = max(fwidth(d), 1e-5); return 1. - smoothstep(-w, w * .5, d); }
+  `;
+
+  /* =====================================================================
+     1. Spiral
+     ===================================================================== */
+  const SLOTS = 10;                    // cards on screen at once, and cards per scroll loop
+  const STEP = 80 * Math.PI / 180;     // angle between neighbours
+  const VSTEP = .285;                  // height between neighbours (half the screen = 1)
+  const CAM = 4;                       // camera distance
+  const spiral = createGL(canvas, `
+    in vec2 uv; out vec2 v; out float bend; out float depth; out float facing;
+    uniform vec2 size; uniform float R, ang, y, aspect, flat_; uniform vec2 tilt;
+    void main(){
+      v = vec2(uv.x, 1. - uv.y);
+      vec2 p = (uv - .5) * size;
+      float a = ang + p.x / R, r = R, Y = y + p.y;
+      // near the top and bottom of the screen the cylinder opens like a bell
+      float z0 = r * cos(a), sy = abs(Y) * ${CAM}. / (${CAM}. - z0);
+      float f = max(0., sy - .68) * (1. - flat_);
+      bend = f;
+      r += f * f * 3.2 * min(1., R);
+      vec3 P = flat_ > .5 ? vec3(p.x, Y, 0.) : vec3(r * sin(a), Y + sign(Y) * f * f * .25, min(r * cos(a), ${CAM}. - .9));
+      depth = flat_ > .5 ? 1. : cos(a);
+      float cx = cos(tilt.x), sx = sin(tilt.x), cy = cos(tilt.y), sn = sin(tilt.y);
+      P = vec3(P.x * cx + P.z * sx, P.y, -P.x * sx + P.z * cx);
+      P = vec3(P.x, P.y * cy - P.z * sn, P.y * sn + P.z * cy);
+      vec3 N = vec3(sin(a), 0., cos(a));
+      N = vec3(N.x * cx + N.z * sx, 0., -N.x * sx + N.z * cx); N = vec3(N.x, -N.z * sn, N.z * cy);
+      facing = dot(N, vec3(0., 0., ${CAM}.) - P);
+      float w = ${CAM}. - P.z;
+      gl_Position = vec4(P.x * ${CAM}. / aspect, P.y * ${CAM}., (w - 3.) * .2 * w, w);
+    }`, FRAG_LIB + `
+    in vec2 v; in float bend; in float depth; in float facing; out vec4 o;
+    uniform vec3 bg; uniform float alpha, flat_;
+    void main(){
+      float cut = corners(v);
+      vec2 p = v; if (flat_ < .5 && facing < 0.) p.x = 1. - p.x;     // the back of a card reads normally too
+      p = cover(p);
+      if (flat_ > .5) { o = texture(map, p) * alpha; return; }
+      vec3 c; float b = clamp(bend * 2.6, 0., 1.);
+      if (b > .01) {                                          // soft blur + slight colour split at the edges
+        float l = b * 5.5, s = b * .05; c = vec3(0.);
+        for (int i = 0; i < 12; i++) { float t = float(i) * 2.4; vec2 q = p + vec2(cos(t), sin(t)) * s * sqrt(float(i + 1) / 12.);
+          c += vec3(textureLod(map, q + vec2(0., s * .7), l).r, textureLod(map, q, l).g, textureLod(map, q - vec2(0., s * .7), l).b); }
+        c /= 12.;
+      } else c = texture(map, p).rgb;
+      c = mix(c, bg, .5 * smoothstep(.25, -.7, depth));     // cards at the back sink into the page
+      float e = b * .45; float edge = e > .01 ? smoothstep(0., e, min(min(v.x, 1. - v.x), min(v.y, 1. - v.y) + .15)) : 1.;
+      float k = cut * alpha * mix(1., edge, b) * (1. - smoothstep(.22, .62, bend));
+      if (k < .004) discard;
+      o = vec4(c * k, k);
+    }`);
+
+  if (!spiral) { root.classList.add('no-webgl'); }     // the plain list of cases stays visible (styles.css)
+
+  const covers = new Map(); let word = null;
+  let W = 1, H = 1, aspect = 1, R = 1, cw = .6, ch = .39, portrait = false;
+  let loop = 1, top0 = 0, base = 0, target = 0, pos = null, fade = 1, fadeTo = 1;
+  let tx = 0, ty = 0, mx = 0, my = 0, hover = null, raf = 0, seen = false, bg = [0, 0, 0], ink = '#fff';
+  const grow = new Map();
+
+  const makeWord = () => {
+    const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 460;
+    const x = cv.getContext('2d'); x.fillStyle = ink; x.font = '700 440px Roboto, system-ui, sans-serif';
+    if ('letterSpacing' in x) x.letterSpacing = '-16px';
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText('Works', 800, 385);
+    if (word) spiral.gl.deleteTexture(word.t);
+    word = spiral.texture(cv);
+  };
+  const makeCover = c => {
+    const old = covers.get(c); if (old) spiral.gl.deleteTexture(old.t);
+    covers.set(c, spiral.texture(placeholder(c, 0, portrait ? 55 / 85 : 85 / 55)));
+    if (c.images[0]) loadImage(c.images[0]).then(im => { covers.set(c, spiral.texture(im)); kick(); }, () => {});
+  };
+  const readTheme = () => {
+    const s = getComputedStyle(root), m = s.getPropertyValue('--bg').trim().replace('#', '');
+    bg = [0, 2, 4].map(i => parseInt(m.slice(i, i + 2), 16) / 255);
+    ink = s.getPropertyValue('--text').trim();
+  };
+  const measure = () => {
+    W = canvas.clientWidth; H = canvas.clientHeight; aspect = W / H;
+    const wasPortrait = portrait;
+    portrait = W <= 640;                                     // phones: upright cards, like before
+    if (portrait) { ch = .44; cw = ch * 55 / 85; R = clamp(aspect * .78, .3, .6); }
+    else { cw = Math.min(.62, aspect * .46); ch = cw * 55 / 85; R = clamp(aspect * .66, .5, 1.12); }
+    loop = (section.offsetHeight - H) / 2;                   // the section holds two loops of scroll
+    top0 = section.getBoundingClientRect().top + scrollY;
+    if (wasPortrait !== portrait) cases.forEach(makeCover);
+  };
+
+  let idle = 0, touching = false;
+  const progress = () => (scrollY - top0) / loop * SLOTS;
+  // Endless scroll: one loop further down looks exactly the same, so step back by one loop unnoticed.
+  const rewind = () => { base += SLOTS; scrollTo({ top: scrollY - loop, behavior: 'instant' }); };
+  const settle = () => { if (!touching && !popup.isOpen && progress() >= SLOTS) { rewind(); onScroll(); } };
+  const onScroll = () => {
+    if (progress() > SLOTS * 1.96) rewind();
+    target = progress() + base;
+    clearTimeout(idle); idle = setTimeout(settle, 220);
+    kick();
+  };
+
+  const visible = () => { const r = section.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  function kick() { if (!raf && spiral) raf = requestAnimationFrame(draw); }
+  function draw() {
+    raf = 0;
+    if (!visible() || popup.isOpen) return;
+    if (pos === null) pos = target;
+    const k = reduce ? 1 : .09;
+    pos += (target - pos) * k; mx += (tx - mx) * .06; my += (ty - my) * .06; fade += (fadeTo - fade) * .2;
+    const { gl, u } = spiral, n = list.length;
+    spiral.size(); spiral.clear();
+    gl.uniform1f(u.R, R); gl.uniform1f(u.aspect, aspect); gl.uniform2f(u.tilt, mx * .1, my * .05); gl.uniform3fv(u.bg, bg);
+    const items = [];
+    for (let i = Math.ceil(pos - SLOTS / 2); i < pos + SLOTS / 2; i++) { const d = i - pos; items.push({ i, d, z: Math.cos(d * STEP), c: list[mod(i, n)] }); }
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);            // depth only sorts the folds inside one card
+    items.sort((a, b) => a.z - b.z);
+    let moving = Math.abs(target - pos) > .0008 || Math.abs(tx - mx) + Math.abs(ty - my) > .002 || Math.abs(fadeTo - fade) > .004;
+    let wordDone = false;
+    const drawWord = () => {
+      wordDone = true;
+      const w = portrait ? aspect * 1.7 : Math.min(aspect * 1.25, 2.3), h = w * 460 / 1600;
+      gl.uniform1f(u.flat_, 1); gl.uniform2f(u.size, w, h); gl.uniform1f(u.ratio, w / h); gl.uniform1f(u.y, 0); gl.uniform1f(u.alpha, 1); gl.uniform1f(u.radius, 0);
+      spiral.quad(word);
+    };
+    gl.uniform1f(u.radius, 0);
+    for (const it of items) {
+      if (!wordDone && it.z >= 0) drawWord();
+      const want = hover === it.i ? 1.08 : 1, g = (grow.get(it.i) || 1); const ng = g + (want - g) * .16;
+      if (Math.abs(want - ng) > .001) { grow.set(it.i, ng); moving = true; } else want === 1 ? grow.delete(it.i) : grow.set(it.i, want);
+      const tex = covers.get(it.c);
+      gl.uniform1f(u.flat_, 0); gl.uniform2f(u.size, cw * ng, ch * ng); gl.uniform1f(u.ratio, tex.ratio); gl.uniform1f(u.radius, .024);
+      gl.uniform1f(u.ang, it.d * STEP); gl.uniform1f(u.y, -it.d * VSTEP); gl.uniform1f(u.alpha, fade);
+      spiral.quad(tex);
+    }
+    if (!wordDone) drawWord();
+    if (moving) kick();
+  }
+
+  // Which card is under the pointer: shoot a ray at the cylinder, nearest side first
+  function pick(cx, cy) {
+    const r = canvas.getBoundingClientRect();
+    const X = ((cx - r.left) / r.width * 2 - 1) * aspect, Y = 1 - (cy - r.top) / r.height * 2;
+    const a = mx * .1, b = my * .05;
+    const un = ([x, y, z]) => { const y1 = y * Math.cos(b) + z * Math.sin(b), z1 = -y * Math.sin(b) + z * Math.cos(b); return [x * Math.cos(a) - z1 * Math.sin(a), y1, x * Math.sin(a) + z1 * Math.cos(a)]; };
+    const o = un([0, 0, CAM]), d = un([X, Y, -CAM]);
+    const A = d[0] ** 2 + d[2] ** 2, B = o[0] * d[0] + o[2] * d[2], C = o[0] ** 2 + o[2] ** 2 - R * R, q = B * B - A * C;
+    if (q < 0) return null;
+    for (const s of [-1, 1]) {
+      const t = (-B + s * Math.sqrt(q)) / A, th = Math.atan2(o[0] + d[0] * t, o[2] + d[2] * t), h = o[1] + d[1] * t;
+      for (let i = Math.ceil(pos - SLOTS / 2); i < pos + SLOTS / 2; i++) {
+        const u = i - pos, da = mod(th - u * STEP + Math.PI, 2 * Math.PI) - Math.PI;
+        if (Math.abs(da * R) < cw / 2 && Math.abs(h + u * VSTEP) < ch / 2) return i;
+      }
+    }
+    return null;
+  }
+
+  /* ---------- Filters ---------- */
+  const countEl = section.querySelector('.works__num');
+  const filters = [...section.querySelectorAll('.filter')];
+  if (countEl) countEl.textContent = pad(cases.length);
+  filters.forEach(b => {
+    const pickList = () => b.dataset.filter === 'all' ? cases : cases.filter(c => c.cat === b.dataset.filter);
+    b.querySelector('sup').textContent = pickList().length;
+    b.setAttribute('aria-pressed', String(b.classList.contains('is-active')));
+    b.addEventListener('click', () => {
+      filters.forEach(o => { o.classList.toggle('is-active', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+      const next = pickList();
+      fadeTo = 0; kick();
+      setTimeout(() => { list = next; cases.forEach(c => { c.el.hidden = !next.includes(c); }); if (countEl) countEl.textContent = pad(next.length); fadeTo = 1; kick(); }, spiral && !reduce ? 260 : 0);
+    });
+  });
+
+  /* =====================================================================
+     2. Case popup
+     ===================================================================== */
+  const popup = (() => {
+    const el = document.createElement('div');
+    el.className = 'case';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'case-title');
+    el.innerHTML = `
+      <div class="case__shade"></div>
+      <div class="case__panel" tabindex="-1">
+        <button class="case__close" type="button" aria-label="Close case"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg></button>
+        <h2 class="case__title" id="case-title"></h2>
+        <div class="case__stage"><canvas class="case__canvas" role="img"></canvas></div>
+        <dl class="case__meta"></dl>
+        <div class="case__nav"><button type="button" data-go="-1"><span aria-hidden="true">←</span> Previous</button><button type="button" data-go="1">Next <span aria-hidden="true">→</span></button></div>
+      </div>`;
+    document.body.appendChild(el);
+    const $ = s => el.querySelector(s);
+    const shade = $('.case__shade'), panel = $('.case__panel'), stage = $('.case__stage'), cv = $('.case__canvas'), title = $('.case__title'), meta = $('.case__meta'), closeBtn = $('.case__close'), nav = $('.case__nav');
+    const api = { isOpen: false };
+    let scene = null, items = [], cur = null, opener = null, frame = 0, y = 0, to = 0, bend = 0, busy = false, token = 0;
+
+    const setup = () => scene || (scene = createGL(cv, `
+      in vec2 uv; out vec2 v; uniform vec2 size, view; uniform float top, bend;
+      void main(){
+        v = vec2(uv.x, 1. - uv.y);
+        vec2 p = vec2((uv.x - .5) * size.x, view.y * .5 - top - (1. - uv.y) * size.y);
+        float n = p.y / (view.y * .5);                 // -1 bottom .. 1 top
+        p.x *= 1. + bend * (min(n * n, 1.6) - .45);    // the whole column bulges or pinches with speed
+        gl_Position = vec4(p / (view * .5), 0., 1.);
+      }`, FRAG_LIB + `
+      in vec2 v; out vec4 o;
+      void main(){ o = vec4(texture(map, cover(v)).rgb, 1.) * corners(v); }`));
+
+    const sizes = () => {
+      // the canvas is wider than the column so the bulge is never cut off
+      const w = cv.clientWidth, h = cv.clientHeight, gap = Math.max(12, w * .03);
+      const col = w / 1.16;
+      let t = 0; items.forEach(it => { it.h = col / it.tex.ratio; it.top = t; t += it.h + gap; });
+      return { w, h, col, total: t, gap };
+    };
+    const render = () => {
+      frame = 0;
+      if (!api.isOpen || !scene) return;
+      const prev = y;
+      y += (to - y) * (reduce ? 1 : .1);
+      const want = reduce ? 0 : clamp((y - prev) / 55, -1, 1) * -.16;     // down = barrel, up = hourglass
+      bend += (want - bend) * .16;
+      const { w, h, col, total } = sizes(), { gl, u } = scene;
+      scene.size(); scene.clear();
+      const rad = parseFloat(getComputedStyle(cv).getPropertyValue('--case-r')) || 12;
+      gl.uniform2f(u.view, w, h); gl.uniform1f(u.bend, bend); gl.uniform1f(u.radius, rad);
+      if (items.length) for (let base = Math.floor(y / total) * total; base < y + h; base += total) items.forEach(it => {
+        const t = base + it.top - y;
+        if (t > h || t + it.h < 0) return;
+        gl.uniform2f(u.size, col, it.h); gl.uniform1f(u.ratio, it.tex.ratio); gl.uniform1f(u.top, t);
+        scene.quad(it.tex);
+      });
+      if (Math.abs(to - y) > .1 || Math.abs(bend) > .0004) run();
+    };
+    const run = () => { if (!frame) frame = requestAnimationFrame(render); };
+    const push = d => { if (!busy) { to += d; run(); } };
+
+    const drop = () => { items.forEach(it => scene.gl.deleteTexture(it.tex.t)); items = []; };
+    const fill = c => {
+      cur = c; const my = ++token;
+      title.innerHTML = ''; title.setAttribute('aria-label', c.title);
+      c.title.split(' ').forEach((wd, i) => { if (i) title.append(' '); const m = document.createElement('span'), s = document.createElement('span'); m.className = 'case__mask'; m.setAttribute('aria-hidden', 'true'); s.textContent = wd; m.append(s); title.append(m); });
+      meta.innerHTML = '';
+      [['Client', c.client], ['Category', c.catName], ['Year', c.year]].forEach(([k, val]) => {
+        const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = k; dd.textContent = val; row.append(dt, dd); meta.append(row);
+      });
+      cv.setAttribute('aria-label', `Images of ${c.title}`);
+      if (!scene) return;
+      drop(); y = to = -Math.max(12, cv.clientWidth * .03); bend = 0;   // start one gap below the top edge
+      if (!c.images.length) items = RATIOS.map((r, v) => ({ tex: scene.texture(placeholder(c, v, r)) }));
+      else c.images.forEach((src, i) => loadImage(src).then(im => {
+        if (my !== token) return;
+        items[i] = { tex: scene.texture(im) }; run();
+      }, () => {}));
+      run();
+    };
+
+    /* ----- motion ----- */
+    const OUT = 'cubic-bezier(.16, 1, .3, 1)', INOUT = 'cubic-bezier(.65, 0, .25, 1)';
+    const anim = (n, kf, o) => { const a = n.animate(reduce ? [{ opacity: kf[0].opacity ?? 0 }, { opacity: 1 }].slice(o.out ? 0 : undefined) : kf, { fill: 'both', ...o, out: undefined, ...(reduce ? { duration: 1, delay: 0 } : {}) }); return a; };
+    const textIn = delay => {
+      [...title.querySelectorAll('.case__mask > span'), ...meta.querySelectorAll('dt, dd')].forEach((s, i) => anim(s, [{ transform: 'translateY(100%)', clipPath: 'inset(0 0 100% 0)' }, { transform: 'translateY(0%)', clipPath: 'inset(0 0 0% 0)' }], { duration: 650, delay: delay + i * 35, easing: OUT }));
+    };
+    const imageIn = (delay, dur) => {
+      anim(stage, [
+        { clipPath: 'inset(42% 74% 42% 7% round 80px)', opacity: 0, offset: 0 },
+        { opacity: 1, offset: .08 },
+        { clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1, offset: 1 },
+      ], { duration: dur, delay, easing: OUT });
+      anim(cv, [{ filter: 'blur(26px)' }, { filter: 'blur(14px)', offset: .4 }, { filter: 'blur(0px)' }], { duration: dur + 250, delay, easing: 'ease-out' });
+    };
+    const live = () => el.getAnimations({ subtree: true });
+    const PANEL_SMALL = 'inset(24% 26% 24% 26% round 50%)', PANEL_WIDE = 'inset(2% 0% 2% 0% round 34%)', PANEL_FULL = 'inset(0% 0% 0% 0% round 14px)';
+
+    api.open = (c, from) => {
+      if (api.isOpen) return;
+      setup();
+      opener = from || document.activeElement;
+      live().forEach(a => a.cancel());
+      el.hidden = false; api.isOpen = true; busy = false;
+      root.classList.add('case-open');
+      fill(c);
+      anim(shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+      anim(panel, [
+        { clipPath: PANEL_SMALL, opacity: 0, filter: 'blur(10px)', offset: 0, easing: 'cubic-bezier(.3, .6, .4, 1)' },
+        { clipPath: PANEL_WIDE, opacity: 1, filter: 'blur(3px)', offset: .42, easing: 'cubic-bezier(.3, 0, .2, 1)' },
+        { clipPath: PANEL_FULL, opacity: 1, filter: 'blur(0px)', offset: 1 },
+      ], { duration: 720 });
+      imageIn(60, 760);
+      textIn(560);
+      [closeBtn, nav].forEach(n => anim(n, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 520, easing: OUT }));
+      (from ? closeBtn : panel).focus({ preventScroll: true });
+    };
+    api.close = () => {
+      if (!api.isOpen || busy) return;
+      busy = true;
+      const o = { duration: reduce ? 1 : 180, fill: 'both', easing: 'ease-out' };
+      [title, meta, closeBtn, nav].forEach(n => n.animate([{ opacity: 1 }, { opacity: 0 }], o));
+      if (!reduce) {
+        cv.animate([{ filter: 'blur(0px)' }, { filter: 'blur(18px)' }], { duration: 300, fill: 'both' });
+        stage.animate([{ clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1 }, { clipPath: 'inset(34% 45% 34% 7% round 90px)', opacity: 1, offset: .8 }, { clipPath: 'inset(45% 70% 45% 7% round 90px)', opacity: 0 }], { duration: 380, fill: 'both', easing: INOUT });
+        panel.animate([{ clipPath: PANEL_FULL, opacity: 1, filter: 'blur(0px)' }, { clipPath: PANEL_WIDE, opacity: 1, filter: 'blur(1px)', offset: .5 }, { clipPath: PANEL_SMALL, opacity: 0, filter: 'blur(10px)' }], { duration: 520, fill: 'both', easing: INOUT });
+      }
+      shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 1 : 520, fill: 'both', easing: 'ease-in' }).finished.then(() => {
+        el.hidden = true; api.isOpen = false; busy = false; token++;
+        root.classList.remove('case-open');
+        live().forEach(a => a.cancel());
+        [title, meta, closeBtn, nav, cv, stage, panel, shade].forEach(n => n.getAnimations().forEach(a => a.cancel()));
+        if (scene) drop();
+        if (opener && opener.focus) opener.focus({ preventScroll: true });
+        onScroll(); kick();
+      }, () => {});
+    };
+    const go = d => {
+      if (busy || !api.isOpen) return;
+      busy = true;
+      const next = list[mod(list.indexOf(cur) + d, list.length)];
+      const t = reduce ? 1 : 240;
+      const outs = [title, meta].map(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t, fill: 'both' }));
+      const s = stage.animate([{ clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1 }, { clipPath: 'inset(20% 30% 20% 20% round 80px)', opacity: 0 }], { duration: t, fill: 'both', easing: 'ease-in' });
+      s.finished.then(() => { outs.concat(s).forEach(a => a.cancel()); fill(next); imageIn(0, 620); textIn(80); busy = false; }, () => {});
+    };
+
+    /* ----- input ----- */
+    closeBtn.addEventListener('click', api.close);
+    shade.addEventListener('click', api.close);
+    nav.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
+    el.addEventListener('wheel', e => { e.preventDefault(); push(e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1)); }, { passive: false });
+    let ly = 0, lt = 0, vy = 0;
+    el.addEventListener('touchstart', e => { ly = e.touches[0].clientY; lt = e.timeStamp; vy = 0; }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (e.cancelable) e.preventDefault();
+      const c = e.touches[0].clientY, d = ly - c, dt = Math.max(1, e.timeStamp - lt);
+      vy = vy * .6 + d / dt * .4; ly = c; lt = e.timeStamp; push(d * 1.25);
+    }, { passive: false });
+    el.addEventListener('touchend', e => { if (e.timeStamp - lt < 60) push(vy * 260); }, { passive: true });
+    document.addEventListener('keydown', e => {
+      if (!api.isOpen) return;
+      const step = cv.clientHeight * .5;
+      const keys = { Escape: api.close, ArrowRight: () => go(1), ArrowLeft: () => go(-1), ArrowDown: () => push(step), ArrowUp: () => push(-step), PageDown: () => push(step * 1.6), PageUp: () => push(-step * 1.6) };
+      if (keys[e.key]) { e.preventDefault(); keys[e.key](); return; }
+      if (e.key === ' ' && e.target.tagName !== 'BUTTON') e.preventDefault();
+      if (e.key === 'Tab') {
+        const f = [...el.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+        e.preventDefault(); f[mod(i + (e.shiftKey ? -1 : 1), f.length)].focus();
+      }
+    });
+    addEventListener('resize', run);
+    cv.addEventListener('webglcontextlost', e => e.preventDefault());
+    cv.addEventListener('webglcontextrestored', () => { scene.init(); items = []; if (api.isOpen) fill(cur); });
+    return api;
+  })();
+
+  cases.forEach(c => {
+    c.btn.addEventListener('click', () => popup.open(c, c.btn));
+    // keyboard: the focused case turns to the front
+    c.btn.addEventListener('focus', () => {
+      if (!spiral || !c.btn.matches(':focus-visible')) return;
+      const j = list.indexOf(c), n = list.length;
+      for (let p = 0; p < SLOTS; p++) if (mod(p + base, n) === j) { scrollTo({ top: top0 + p / SLOTS * loop, behavior: 'instant' }); break; }
+    });
+  });
+  if (!spiral) return;
+
+  /* ---------- Start ---------- */
+  const boot = () => { readTheme(); measure(); cases.forEach(c => covers.has(c) || makeCover(c)); makeWord(); onScroll(); };
+  boot();
+  // redraw the placeholder lettering once Roboto has arrived
+  if (document.fonts && document.fonts.load) Promise.all(['700 40px Roboto', '500 40px Roboto'].map(f => document.fonts.load(f))).then(() => { cases.forEach(makeCover); makeWord(); kick(); }, () => {});
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { measure(); onScroll(); });
+  addEventListener('load', () => { measure(); onScroll(); });
+  new MutationObserver(() => { readTheme(); makeWord(); kick(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(t => addEventListener(t, () => { touching = false; clearTimeout(idle); idle = setTimeout(settle, 220); }, { passive: true }));
+
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (!reduce) { tx = (e.clientX / innerWidth * 2 - 1); ty = (e.clientY / innerHeight * 2 - 1); }
+    const h = pick(e.clientX, e.clientY);
+    if (h !== hover) { hover = h; canvas.style.cursor = h === null ? '' : 'pointer'; }
+    kick();
+  });
+  canvas.addEventListener('pointerleave', () => { tx = ty = 0; hover = null; canvas.style.cursor = ''; kick(); });
+  canvas.addEventListener('click', e => { const i = pick(e.clientX, e.clientY); if (i !== null) { hover = null; canvas.style.cursor = ''; popup.open(list[mod(i, list.length)]); } });
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', () => { spiral.init(); covers.clear(); word = null; boot(); });
+})();

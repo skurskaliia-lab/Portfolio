@@ -98,7 +98,7 @@
   <meta name="theme-color" content="#1a1b1e">
   <script>/* theme before first paint: saved choice, dark by default */
     (function(d){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.dataset.theme=t})(document.documentElement);</script>
-  <link rel="stylesheet" href="styles.css?v=202612301602">
+  <link rel="stylesheet" href="styles.css?v=202612301730">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
   <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
@@ -159,65 +159,32 @@
     </section>
 
     <section class="works" id="works" aria-labelledby="works-title">
-      <div class="works__head">
-        <h2 class="works__count" id="works-title"><span class="works__num">09</span> Works</h2>
-        <div class="filters" role="group" aria-label="Filter works">
-          <button type="button" class="filter is-active" data-filter="all">All<sup></sup></button>
-          <button type="button" class="filter" data-filter="landing">Landing page<sup></sup></button>
-          <button type="button" class="filter" data-filter="ecommerce">E-commerce<sup></sup></button>
-          <button type="button" class="filter" data-filter="portfolio">Portfolio<sup></sup></button>
-          <button type="button" class="filter" data-filter="branding">Branding<sup></sup></button>
+      <div class="works__stage">
+        <div class="works__viewport"><canvas class="works__canvas" aria-hidden="true"></canvas></div>
+        <div class="works__head">
+          <h2 class="works__count" id="works-title"><span class="works__num">10</span> Works</h2>
+          <div class="filters" role="group" aria-label="Filter works">
+            <button type="button" class="filter is-active" data-filter="all">All<sup></sup></button>
+            <button type="button" class="filter" data-filter="landing">Landing page<sup></sup></button>
+            <button type="button" class="filter" data-filter="ecommerce">E-commerce<sup></sup></button>
+            <button type="button" class="filter" data-filter="portfolio">Portfolio<sup></sup></button>
+            <button type="button" class="filter" data-filter="branding">Branding<sup></sup></button>
+          </div>
         </div>
-      </div>
 
-      <!-- PLACEHOLDER WORKS: replace titles, categories and the .work__art blocks with your images -->
-      <div class="works__viewport">
-        <ol class="works__track" data-placeholder>
-          <li class="work" data-cat="landing">
-            <h3 class="work__title">Project One</h3>
-            <a href="#" class="work__media"><div class="work__art art-1"><span>Landing<br>Page</span></div></a>
-            <p class="work__meta"><span class="work__idx">01</span><span class="work__cat">Category <b>Landing page</b></span></p>
-          </li>
-          <li class="work" data-cat="ecommerce">
-            <h3 class="work__title">Project Two</h3>
-            <a href="#" class="work__media"><div class="work__art art-2"><span>Online<br>Store</span></div></a>
-            <p class="work__meta"><span class="work__idx">02</span><span class="work__cat">Category <b>E-commerce</b></span></p>
-          </li>
-          <li class="work" data-cat="portfolio">
-            <h3 class="work__title">Project Three</h3>
-            <a href="#" class="work__media"><div class="work__art art-3"><span>Portfolio<br>Site</span></div></a>
-            <p class="work__meta"><span class="work__idx">03</span><span class="work__cat">Category <b>Portfolio</b></span></p>
-          </li>
-          <li class="work" data-cat="landing">
-            <h3 class="work__title">Project Four</h3>
-            <a href="#" class="work__media"><div class="work__art art-4"><span>Product<br>Launch</span></div></a>
-            <p class="work__meta"><span class="work__idx">04</span><span class="work__cat">Category <b>Landing page</b></span></p>
-          </li>
-          <li class="work" data-cat="ecommerce">
-            <h3 class="work__title">Project Five</h3>
-            <a href="#" class="work__media"><div class="work__art art-5"><span>Shop<br>Redesign</span></div></a>
-            <p class="work__meta"><span class="work__idx">05</span><span class="work__cat">Category <b>E-commerce</b></span></p>
-          </li>
-          <li class="work" data-cat="portfolio">
-            <h3 class="work__title">Project Six</h3>
-            <a href="#" class="work__media"><div class="work__art art-6"><span>Creator<br>Portfolio</span></div></a>
-            <p class="work__meta"><span class="work__idx">06</span><span class="work__cat">Category <b>Portfolio</b></span></p>
-          </li>
-          <li class="work" data-cat="landing">
-            <h3 class="work__title">Project Seven</h3>
-            <a href="#" class="work__media"><div class="work__art art-7"><span>Event<br>Page</span></div></a>
-            <p class="work__meta"><span class="work__idx">07</span><span class="work__cat">Category <b>Landing page</b></span></p>
-          </li>
-          <li class="work" data-cat="branding">
-            <h3 class="work__title">Project Eight</h3>
-            <a href="#" class="work__media"><div class="work__art art-8"><span>Visual<br>Identity</span></div></a>
-            <p class="work__meta"><span class="work__idx">08</span><span class="work__cat">Category <b>Branding</b></span></p>
-          </li>
-          <li class="work" data-cat="branding">
-            <h3 class="work__title">Project Nine</h3>
-            <a href="#" class="work__media"><div class="work__art art-9"><span>Logo &amp;<br>Brand Book</span></div></a>
-            <p class="work__meta"><span class="work__idx">09</span><span class="work__cat">Category <b>Branding</b></span></p>
-          </li>
+        <!-- PLACEHOLDER WORKS: replace the title, data-client and data-year, and add
+             data-images="cover.webp, image-2.webp, ..." (first one = card in the spiral) -->
+        <ol class="works__list" data-placeholder>
+          <li class="work" data-cat="landing" data-cat-name="Landing page" data-client="Client name" data-year="Year" data-art="Landing|Page"><button type="button">Project One</button></li>
+          <li class="work" data-cat="ecommerce" data-cat-name="E-commerce" data-client="Client name" data-year="Year" data-art="Online|Store"><button type="button">Project Two</button></li>
+          <li class="work" data-cat="portfolio" data-cat-name="Portfolio" data-client="Client name" data-year="Year" data-art="Portfolio|Site"><button type="button">Project Three</button></li>
+          <li class="work" data-cat="landing" data-cat-name="Landing page" data-client="Client name" data-year="Year" data-art="Product|Launch"><button type="button">Project Four</button></li>
+          <li class="work" data-cat="ecommerce" data-cat-name="E-commerce" data-client="Client name" data-year="Year" data-art="Shop|Redesign"><button type="button">Project Five</button></li>
+          <li class="work" data-cat="portfolio" data-cat-name="Portfolio" data-client="Client name" data-year="Year" data-art="Creator|Portfolio"><button type="button">Project Six</button></li>
+          <li class="work" data-cat="landing" data-cat-name="Landing page" data-client="Client name" data-year="Year" data-art="Event|Page"><button type="button">Project Seven</button></li>
+          <li class="work" data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Visual|Identity"><button type="button">Project Eight</button></li>
+          <li class="work" data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Logo &amp;|Brand Book"><button type="button">Project Nine</button></li>
+          <li class="work" data-cat="ecommerce" data-cat-name="E-commerce" data-client="Client name" data-year="Year" data-art="Product|Cards"><button type="button">Project Ten</button></li>
         </ol>
       </div>
     </section>
@@ -226,12 +193,13 @@
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=202612301602"></script>
-  <script src="ptr.js?v=202612301602" defer></script>
-  <script src="menu.js?v=202612301602" defer></script>
-  <script src="overlay.js?v=202612301602" defer></script>
-  <script src="theme.js?v=202612301602" defer></script>
-  <script src="preloader.js?v=202612301602" defer></script>
-  <script src="fade.js?v=202612301602" defer></script>
+  <script src="main.js?v=202612301730"></script>
+  <script src="works3d.js?v=202612301730" defer></script>
+  <script src="ptr.js?v=202612301730" defer></script>
+  <script src="menu.js?v=202612301730" defer></script>
+  <script src="overlay.js?v=202612301730" defer></script>
+  <script src="theme.js?v=202612301730" defer></script>
+  <script src="preloader.js?v=202612301730" defer></script>
+  <script src="fade.js?v=202612301730" defer></script>
 </body>
 </html>
