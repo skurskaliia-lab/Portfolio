@@ -1600,6 +1600,7 @@ body.home { position: relative; }
 .works__grid { position: absolute; inset: 0; width: 100%; height: 100%; }
 .works__grid path { fill: none; stroke: var(--text); stroke-opacity: .07; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 
+html.is-home .home .topbar { background: none; }   /* no band across the top: the scene runs to the edge */
 /* a light backing under every fixed text, so it stays readable while cards pass below */
 .home .topbar > :is(.brand, .home__status, .hnav), .home__foot > * { position: relative; isolation: isolate; }
 .home__intro, .home__cats { isolation: isolate; }
