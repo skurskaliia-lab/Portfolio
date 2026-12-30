@@ -1,4 +1,4 @@
-// Contact page form: sends to Formspree without leaving the page, then shows a thank-you note.
+// Contact form (in the Contact panel, overlay.js): sends to Formspree without leaving the page, then shows a thank-you note.
 // ?service=branding|website|campaign|other preselects the "What do you need?" chip.
 (() => {
   const form = document.querySelector('.ct-form');

@@ -1,5 +1,5 @@
-// About overlay: the photo in the header (and the hero photo / side-menu About) opens a
-// full-screen panel about Liah. It is dark, the opposite of the light page.
+// Full-screen dark panels over the light page: About (any #about link, the photo) and
+// Contact (any link to contact.html). contact.html itself is the same Contact panel, already open.
 (() => {
   const SOCIALS = "<li><a href=\"https://www.linkedin.com/in/liia-skurska-82a101236\" target=\"_blank\" rel=\"noopener noreferrer\">LinkedIn<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z\"/></svg></a></li><li><a href=\"https://dribbble.com/LiiaSkurska\" target=\"_blank\" rel=\"noopener noreferrer\">Dribbble<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 24C5.385 24 0 18.615 0 12S5.385 0 12 0s12 5.385 12 12-5.385 12-12 12zm10.12-10.358c-.35-.11-3.17-.953-6.384-.438 1.34 3.684 1.887 6.684 1.992 7.308 2.3-1.555 3.936-4.02 4.395-6.87zm-6.115 7.808c-.153-.9-.75-4.032-2.19-7.77l-.066.02c-5.79 2.015-7.86 6.025-8.04 6.4 1.73 1.358 3.92 2.166 6.29 2.166 1.42 0 2.77-.29 4-.814zm-11.62-2.58c.232-.4 3.045-5.055 8.332-6.765.135-.045.27-.084.405-.12-.26-.585-.54-1.167-.832-1.74C7.17 11.775 2.206 11.71 1.756 11.7l-.004.312c0 2.633.998 5.037 2.634 6.855zm-2.42-8.955c.46.008 4.683.026 9.477-1.248-1.698-3.018-3.53-5.558-3.8-5.928-2.868 1.35-5.01 3.99-5.676 7.17zM9.6 2.052c.282.38 2.145 2.914 3.822 6 3.645-1.365 5.19-3.44 5.373-3.702-1.81-1.61-4.19-2.586-6.795-2.586-.825 0-1.63.1-2.4.285zm10.335 3.483c-.218.29-1.935 2.493-5.724 4.04.24.49.47.985.68 1.486.08.18.15.36.22.53 3.41-.43 6.8.26 7.14.33-.02-2.42-.88-4.64-2.31-6.38z\"/></svg></a></li><li><a href=\"https://signal.me/#p/+420601350440\" target=\"_blank\" rel=\"noopener noreferrer\">Signal<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 0q-.934 0-1.83.139l.17 1.111a11 11 0 0 1 3.32 0l.172-1.111A12 12 0 0 0 12 0M9.152.34A12 12 0 0 0 5.77 1.742l.584.961a10.8 10.8 0 0 1 3.066-1.27zm5.696 0-.268 1.094a10.8 10.8 0 0 1 3.066 1.27l.584-.962A12 12 0 0 0 14.848.34M12 2.25a9.75 9.75 0 0 0-8.539 14.459c.074.134.1.292.064.441l-1.013 4.338 4.338-1.013a.62.62 0 0 1 .441.064A9.7 9.7 0 0 0 12 21.75c5.385 0 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25m-7.092.068a12 12 0 0 0-2.59 2.59l.909.664a11 11 0 0 1 2.345-2.345zm14.184 0-.664.909a11 11 0 0 1 2.345 2.345l.909-.664a12 12 0 0 0-2.59-2.59M1.742 5.77A12 12 0 0 0 .34 9.152l1.094.268a10.8 10.8 0 0 1 1.269-3.066zm20.516 0-.961.584a10.8 10.8 0 0 1 1.27 3.066l1.093-.268a12 12 0 0 0-1.402-3.383M.138 10.168A12 12 0 0 0 0 12q0 .934.139 1.83l1.111-.17A11 11 0 0 1 1.125 12q0-.848.125-1.66zm23.723.002-1.111.17q.125.812.125 1.66c0 .848-.042 1.12-.125 1.66l1.111.172a12.1 12.1 0 0 0 0-3.662M1.434 14.58l-1.094.268a12 12 0 0 0 .96 2.591l-.265 1.14 1.096.255.36-1.539-.188-.365a10.8 10.8 0 0 1-.87-2.35m21.133 0a10.8 10.8 0 0 1-1.27 3.067l.962.584a12 12 0 0 0 1.402-3.383zm-1.793 3.848a11 11 0 0 1-2.345 2.345l.664.909a12 12 0 0 0 2.59-2.59zm-19.959 1.1L.357 21.48a1.8 1.8 0 0 0 2.162 2.161l1.954-.455-.256-1.095-1.953.455a.675.675 0 0 1-.81-.81l.454-1.954zm16.832 1.769a10.8 10.8 0 0 1-3.066 1.27l.268 1.093a12 12 0 0 0 3.382-1.402zm-10.94.213-1.54.36.256 1.095 1.139-.266c.814.415 1.683.74 2.591.961l.268-1.094a10.8 10.8 0 0 1-2.35-.869zm3.634 1.24-.172 1.111a12.1 12.1 0 0 0 3.662 0l-.17-1.111q-.812.125-1.66.125a11 11 0 0 1-1.66-.125\"/></svg></a></li>";
   // Tools: name + monochrome brand icon (24x24, drawn in the text colour)
@@ -20,17 +20,60 @@
     ["Google Ads", "<path d=\"M3.9998 22.9291C1.7908 22.9291 0 21.1383 0 18.9293s1.7908-3.9998 3.9998-3.9998 3.9998 1.7908 3.9998 3.9998-1.7908 3.9998-3.9998 3.9998zm19.4643-6.0004L15.4632 3.072C14.3586 1.1587 11.9121.5028 9.9988 1.6074S7.4295 5.1585 8.5341 7.0718l8.0009 13.8567c1.1046 1.9133 3.5511 2.5679 5.4644 1.4646 1.9134-1.1046 2.568-3.5511 1.4647-5.4644zM7.5137 4.8438L1.5645 15.1484A4.5 4.5 0 0 1 4 14.4297c2.5597-.0075 4.6248 2.1585 4.4941 4.7148l3.2168-5.5723-3.6094-6.25c-.4499-.7793-.6322-1.6394-.5878-2.4784z\"/>"],
     ["Google Analytics", "<path d=\"M22.84 2.9982v17.9987c.0086 1.6473-1.3197 2.9897-2.967 2.9984a2.9808 2.9808 0 01-.3677-.0208c-1.528-.226-2.6477-1.5558-2.6105-3.1V3.1204c-.0369-1.5458 1.0856-2.8762 2.6157-3.1 1.6361-.1915 3.1178.9796 3.3093 2.6158.014.1201.0208.241.0202.3619zM4.1326 18.0548c-1.6417 0-2.9726 1.331-2.9726 2.9726C1.16 22.6691 2.4909 24 4.1326 24s2.9726-1.3309 2.9726-2.9726-1.331-2.9726-2.9726-2.9726zm7.8728-9.0098c-.0171 0-.0342 0-.0513.0003-1.6495.0904-2.9293 1.474-2.891 3.1256v7.9846c0 2.167.9535 3.4825 2.3505 3.763 1.6118.3266 3.1832-.7152 3.5098-2.327.04-.1974.06-.3983.0593-.5998v-8.9585c.003-1.6474-1.33-2.9852-2.9773-2.9882z\"/>"]
   ].map(([name, icon]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${name}</li>`).join('');
-  const ov = document.createElement('div');
-  ov.className = 'ov';
-  ov.id = 'about-ov';
-  ov.setAttribute('role', 'dialog');
-  ov.setAttribute('aria-modal', 'true');
-  ov.setAttribute('aria-labelledby', 'ov-title');
-  ov.hidden = true;
-  ov.innerHTML = `
+  const root = document.documentElement;
+  const page = root.classList.contains('is-contact');       // contact.html: the panel is the page
+  const H = page ? 'h1' : 'h2';
+  let current = null;
+
+  function make(id, titleId, html) {
+    const ov = document.createElement('div');
+    ov.className = 'ov';
+    ov.id = id;
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', titleId);
+    ov.hidden = true;
+    ov.innerHTML = `
     <div class="ov__panel">
       <button class="ov__close" type="button" aria-label="Close"><span></span><span></span></button>
       <div class="ov__inner">
+${html}      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    const panel = ov.querySelector('.ov__panel'), closeBtn = ov.querySelector('.ov__close');
+    let hideT = 0;
+    const api = { ov, opener: null };
+    const hide = () => { ov.classList.remove('is-open'); hideT = setTimeout(() => { ov.hidden = true; }, 700); };
+    api.open = (from, now) => {
+      if (current === api) return;
+      const below = current;                               // About -> Contact: the new panel slides over the old one
+      api.opener = below ? below.opener : from || null;
+      current = api;
+      clearTimeout(hideT);
+      document.body.appendChild(ov);
+      ov.hidden = false;
+      panel.scrollTop = 0;
+      root.classList.remove('menu-open');                  // close the side menu if it was open
+      const show = () => { ov.classList.add('is-open'); root.classList.add('ov-open'); };
+      if (now) { ov.classList.add('is-now'); show(); }
+      else requestAnimationFrame(() => requestAnimationFrame(show));
+      if (below) setTimeout(() => { if (current !== below) { below.ov.classList.remove('is-open'); below.ov.hidden = true; } }, 720);
+      if (!now) setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
+    };
+    api.close = () => {
+      if (current !== api) return;
+      if (page && api === contact) { location.href = 'index.html'; return; }
+      if (page) { current = null; hide(); contact.open(null, true); return; }
+      current = null;
+      root.classList.remove('ov-open');
+      hide();
+      if (api.opener && api.opener.focus) api.opener.focus({ preventScroll: true });
+    };
+    closeBtn.addEventListener('click', api.close);
+    return api;
+  }
+
+  const about = make('about-ov', 'ov-title', `
         <ul class="socials ov__socials">${SOCIALS}</ul>
         <div class="ov__intro">
           <img class="ov__photo" src="assets/avatar.webp" alt="Portrait of Liah Skurska" width="120" height="120" decoding="async">
@@ -55,48 +98,64 @@
           <ul class="ov__tools">${TOOLS}</ul>
         </section>
         <p class="ov__cta">Have a role or a project in mind? <a href="contact.html" class="cta">Book a call →</a></p>
-      </div>
-    </div>`;
-  document.body.appendChild(ov);
+`);
+  const contact = make('contact-ov', 'ct-title', `
+        <ul class="socials ov__socials">${SOCIALS}</ul>
+        <div class="ov__intro">
+          <img class="ov__photo" src="assets/avatar.webp" alt="Portrait of Liah Skurska" width="120" height="120" decoding="async">
+          <div>
+            <${H} class="ov__name" id="ct-title">Let's start a project</${H}>
+            <p class="ov__role">I'll reply within 3 days</p>
+          </div>
+        </div>
+        <p class="ov__big">Tell me what you're launching, who it's for and when you need it.</p>
+        <p class="ov__text">Prefer email? Write to <a class="ov__link" href="mailto:skurskaliia@gmail.com">skurskaliia@gmail.com</a></p>
+        <form class="ct-form" action="https://formspree.io/f/myewvleo" method="post" novalidate>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+          <input type="hidden" name="_subject" value="New enquiry from the portfolio site">
+          <h3 class="ov__label">Your project</h3>
+          <ul class="ov__list ct-qs">
+            <li><label for="c-name">Name</label><input class="ct-q__input" id="c-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe *" required></li>
+            <li><label for="c-email">Email</label><input class="ct-q__input" id="c-email" name="email" type="email" autocomplete="email" placeholder="jane@company.com *" required></li>
+            <li role="radiogroup" aria-labelledby="c-need"><span id="c-need">What you need</span>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="service" value="branding" checked><span>Branding</span></label>
+                <label class="chip"><input type="radio" name="service" value="website"><span>Website</span></label>
+                <label class="chip"><input type="radio" name="service" value="campaign"><span>Marketing campaign</span></label>
+                <label class="chip"><input type="radio" name="service" value="other"><span>Something different</span></label>
+              </div></li>
+            <li><label for="c-budget">Budget</label>
+              <select class="ct-q__input ct-q__select" id="c-budget" name="budget">
+                <option value="">Not sure yet</option><option>Under $1,000</option><option>$1,000 – $3,000</option><option>$3,000 – $6,000</option><option>$6,000+</option>
+              </select></li>
+            <li><label for="c-msg">About the project</label><textarea class="ct-q__input" id="c-msg" name="message" rows="3" placeholder="A few words about your project *" required></textarea></li>
+          </ul>
+          <div class="ct-send"><button class="ct-send__btn" type="submit">Send message <span class="ct-send__arrow" aria-hidden="true">→</span></button></div>
+          <p class="form__error ct-error" role="alert" hidden>Something went wrong. Please try again or email me directly.</p>
+          <div class="ct-done" role="status" aria-live="polite" hidden>
+            <h3 class="ct-done__title">Thanks!</h3>
+            <p>Your message just flew into my inbox. I'll get back to you as soon as possible.</p>
+          </div>
+        </form>
+`);
 
-  const root = document.documentElement;
-  const panel = ov.querySelector('.ov__panel');
-  const closeBtn = ov.querySelector('.ov__close');
-  let opener = null, hideT = 0;
-
-  const open = from => {
-    clearTimeout(hideT);
-    opener = from || null;
-    ov.hidden = false;
-    panel.scrollTop = 0;
-    root.classList.remove('menu-open');                 // close the side menu if it was open
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('ov-open')));
-    setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
-  };
-  const close = () => {
-    if (!root.classList.contains('ov-open')) return;
-    root.classList.remove('ov-open');
-    hideT = setTimeout(() => { ov.hidden = true; }, 700);
-    if (opener && opener.focus) opener.focus({ preventScroll: true });
-  };
-
+  if (page) contact.open(null, true);
   // open straight away for links like index.html#about
-  if (location.hash === '#about') requestAnimationFrame(() => open());
+  else if (location.hash === '#about') requestAnimationFrame(() => about.open());
+  else if (location.hash === '#contact') requestAnimationFrame(() => contact.open());
 
-  // any #about link opens the panel instead (photo, hero photo, side menu)
+  // links to About and Contact open the panels instead of leaving the page
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href="#about"]');
+    const a = e.target.closest('a[href="#about"], a[href="contact.html"]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    open(a);
+    (a.getAttribute('href') === '#about' ? about : contact).open(a);
   });
-  closeBtn.addEventListener('click', close);
-  ov.addEventListener('click', e => { if (e.target === ov) close(); });
   document.addEventListener('keydown', e => {
-    if (!root.classList.contains('ov-open')) return;
-    if (e.key === 'Escape') close();
+    if (!current) return;
+    if (e.key === 'Escape') current.close();
     if (e.key === 'Tab') {                                // keep focus inside the panel
-      const f = [...ov.querySelectorAll('a, button')];
+      const f = [...current.ov.querySelectorAll('a, button, input:not([type=hidden]):not([tabindex="-1"]), select, textarea')].filter(x => x.offsetParent);
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }

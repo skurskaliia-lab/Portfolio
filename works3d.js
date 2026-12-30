@@ -111,7 +111,7 @@
   const loadImage = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
 
   /* ---------- Tiny WebGL helper ---------- */
-  const SEG = 28;
+  const SEG = 40;
   function createGL(cv, vert, frag) {
     const gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
     if (!gl) return null;
@@ -183,10 +183,11 @@
       float a = ang + p.x / R, r = R, Y = y + p.y;
       // near the top and bottom of the screen the cylinder opens like a bell
       float z0 = r * cos(a), sy = abs(Y) * ${CAM}. / (${CAM}. - z0);
-      float f = max(0., sy - .68) * (1. - flat_);
-      bend = f;
-      r += f * f * 3.2 * min(1., R);
-      vec3 P = flat_ > .5 ? vec3(p.x, Y, 0.) : vec3(r * sin(a), Y + sign(Y) * f * f * .25, min(r * cos(a), ${CAM}. - .9));
+      float f = max(0., sy - .46) * (1. - flat_);
+      bend = max(0., sy - .6) * (1. - flat_);
+      r += f * f * 5.6 * min(1., R);
+      a += sign(Y) * f * f * 1.9;                             // and the card twists as it is pulled out
+      vec3 P = flat_ > .5 ? vec3(p.x, Y, 0.) : vec3(r * sin(a), Y + sign(Y) * f * f * .5, min(r * cos(a), ${CAM}. - .9));
       depth = flat_ > .5 ? 1. : cos(a);
       float cx = cos(tilt.x), sx = sin(tilt.x), cy = cos(tilt.y), sn = sin(tilt.y);
       P = vec3(P.x * cx + P.z * sx, P.y, -P.x * sx + P.z * cx);
@@ -202,6 +203,7 @@
     void main(){
       float cut = corners(v);
       vec2 p = v; if (flat_ < .5 && facing < 0.) p.x = 1. - p.x;     // the back of a card reads normally too
+      if (flat_ < .5) { float m = clamp(bend * 2.6, 0., 1.); m *= m; p += m * vec2(.12 * sin(v.y * 7. + bend * 9.), .15 * sin(v.x * 6. - bend * 7.)); }   // the picture melts
       p = cover(p);
       if (flat_ > .5) { o = texture(map, p) * alpha; return; }
       vec3 c; float b = clamp(bend * 2.6, 0., 1.);
@@ -213,7 +215,7 @@
       } else c = texture(map, p).rgb;
       c = mix(c, bg, .5 * smoothstep(.25, -.7, depth));     // cards at the back sink into the page
       float e = b * .45; float edge = e > .01 ? smoothstep(0., e, min(min(v.x, 1. - v.x), min(v.y, 1. - v.y) + .15)) : 1.;
-      float k = cut * alpha * mix(1., edge, b) * (1. - smoothstep(.22, .62, bend));
+      float k = cut * alpha * mix(1., edge, b) * (1. - smoothstep(.36, .82, bend));
       if (k < .004) discard;
       o = vec4(c * k, k);
     }`);

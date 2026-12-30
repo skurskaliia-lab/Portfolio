@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" class="is-contact" data-theme="light">
 <head>
   <!-- Google Tag Manager -->
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T9FWWLX5"></script>
@@ -34,108 +34,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:wdth,wght@25..151,400..700&display=swap" rel="stylesheet">
-  <meta name="theme-color" content="#f4f4f2">
-  <link rel="stylesheet" href="styles.css?v=202612301945">
-  <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
-    (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
-  <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
-    (function(d){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('intro-contact'))return;sessionStorage.setItem('intro-contact','1')}catch(e){return}d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},7000)})(document.documentElement);</script>
+  <meta name="theme-color" content="#1a1b1e">
+  <link rel="stylesheet" href="styles.css?v=202612302000">
 </head>
 <body>
-  <div class="preloader" data-intro="Contact" aria-hidden="true"><span class="preloader__word"></span><div class="preloader__curve"></div></div>
-
-  <header class="topbar">
-    <nav class="hnav" aria-label="Main">
-      <a href="index.html#works" class="hnav__link">Works</a>
-      <a href="#about" class="hnav__link">About</a>
-      <a href="contact.html" class="hnav__link">Contact</a>
-    </nav>
-  </header>
-
-  <main class="ct">
-    <header class="ct-head">
-      <h1 class="ct-head__title">
-        <span class="ct-head__avatar"><img src="assets/avatar.webp" alt="" width="72" height="72" decoding="async"></span>
-        Let's start a project together
-      </h1>
-    </header>
-
-    <div class="ct-grid">
-      <form class="ct-form" action="https://formspree.io/f/myewvleo" method="post" novalidate>
-        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-        <input type="hidden" name="_subject" value="New enquiry from the portfolio site">
-        <ol class="ct-qs">
-          <li class="ct-q">
-            <span class="ct-q__num">01</span>
-            <label class="ct-q__label" for="c-name">What's your name?</label>
-            <input class="ct-q__input" id="c-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe *" required>
-          </li>
-          <li class="ct-q">
-            <span class="ct-q__num">02</span>
-            <label class="ct-q__label" for="c-email">What's your email?</label>
-            <input class="ct-q__input" id="c-email" name="email" type="email" autocomplete="email" placeholder="jane@company.com *" required>
-          </li>
-          <li class="ct-q">
-            <span class="ct-q__num">03</span>
-            <fieldset class="chips ct-q__chips">
-              <legend class="ct-q__label">What do you need?</legend>
-              <label class="chip"><input type="radio" name="service" value="branding" checked><span>Branding</span></label>
-              <label class="chip"><input type="radio" name="service" value="website"><span>Website</span></label>
-              <label class="chip"><input type="radio" name="service" value="campaign"><span>Marketing campaign</span></label>
-              <label class="chip"><input type="radio" name="service" value="other"><span>Something different</span></label>
-            </fieldset>
-          </li>
-          <li class="ct-q">
-            <span class="ct-q__num">04</span>
-            <label class="ct-q__label" for="c-budget">What's your budget?</label>
-            <select class="ct-q__input ct-q__select" id="c-budget" name="budget">
-              <option value="">Not sure yet</option><option>Under $1,000</option><option>$1,000 – $3,000</option><option>$3,000 – $6,000</option><option>$6,000+</option>
-            </select>
-          </li>
-          <li class="ct-q">
-            <span class="ct-q__num">05</span>
-            <label class="ct-q__label" for="c-msg">Tell me about your project</label>
-            <textarea class="ct-q__input" id="c-msg" name="message" rows="3" placeholder="What are you launching, who is it for, and when do you need it? *" required></textarea>
-          </li>
-        </ol>
-        <div class="ct-send">
-          <button class="ct-send__btn" type="submit">Send message <span class="ct-send__arrow" aria-hidden="true">→</span></button>
-        </div>
-        <p class="form__error ct-error" role="alert" hidden>Something went wrong. Please try again or email me directly.</p>
-        <div class="ct-done" role="status" aria-live="polite" hidden>
-          <h2 class="ct-done__title">Thanks!</h2>
-          <p>Your message just flew into my inbox. I'll get back to you as soon as possible.</p>
-        </div>
-      </form>
-
-      <aside class="ct-info">
-        <div class="ct-info__block">
-          <h2 class="ct-info__label">Contact details</h2>
-          <ul>
-            <li><a href="mailto:skurskaliia@gmail.com">skurskaliia@gmail.com</a></li>
-          </ul>
-        </div>
-        <div class="ct-info__block">
-          <h2 class="ct-info__label">Socials</h2>
-          <ul>
-            <li><a href="https://www.linkedin.com/in/liia-skurska-82a101236" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-            <li><a href="https://dribbble.com/LiiaSkurska" target="_blank" rel="noopener noreferrer">Dribbble</a></li>
-            <li><a href="https://signal.me/#p/+420601350440" target="_blank" rel="noopener noreferrer">Signal</a></li>
-          </ul>
-        </div>
-      </aside>
-    </div>
-  </main>
-
-  <footer class="footer">
-    <p>© 2026 Liah Skurska</p>
-    <a href="index.html#top">Back to home ↑</a>
-  </footer>
-  <script src="contact.js?v=202612301945"></script>
-  <script src="ptr.js?v=202612301945" defer></script>
-  <script src="menu.js?v=202612301945" defer></script>
-  <script src="overlay.js?v=202612301945" defer></script>
-  <script src="preloader.js?v=202612301945" defer></script>
-  <script src="fade.js?v=202612301945" defer></script>
+  <!-- The page is the Contact panel from overlay.js, already open; the form lives there. -->
+  <noscript><p class="ct-noscript">Write to me at <a href="mailto:skurskaliia@gmail.com">skurskaliia@gmail.com</a> or go <a href="index.html">back to the site</a>.</p></noscript>
+  <script src="overlay.js?v=202612302000"></script>
+  <script src="contact.js?v=202612302000"></script>
 </body>
 </html>
