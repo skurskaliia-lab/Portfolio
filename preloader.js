@@ -64,7 +64,7 @@
       window.scrollTo(0, 0);
       el.classList.add('is-flying');
       fly(img, document.querySelector('.topbar .head-avatar img') || img, 'img');
-      fly(name, document.querySelector('.topbar .brand-name') || name, 'name');
+      fly(name, document.querySelector('.topbar .brand-name a') || name, 'name');
       setTimeout(() => {
         root.classList.add('intro-out');
         document.dispatchEvent(new Event('intro:leaving'));
