@@ -176,7 +176,7 @@
   const CAM = 4;                       // camera distance
   const spiral = createGL(canvas, `
     in vec2 uv; out vec2 v; out float depth; out float facing;
-    uniform vec2 size; uniform float R, ang, y, aspect, flat_, bulge; uniform vec2 tilt;
+    uniform vec2 size; uniform float R, ang, y, aspect, flat_, bulge;
     void main(){
       v = vec2(uv.x, 1. - uv.y);
       vec2 q = uv * 2. - 1., p = (uv - .5) * size;
@@ -190,11 +190,7 @@
       a = mix(ang, a, .5);
       vec3 P = flat_ > .5 ? vec3(p.x, Y, 0.) : vec3(xz.x, Y, xz.y);
       depth = flat_ > .5 ? 1. : cos(a);
-      float cx = cos(tilt.x), sx = sin(tilt.x), cy = cos(tilt.y), sn = sin(tilt.y);
-      P = vec3(P.x * cx + P.z * sx, P.y, -P.x * sx + P.z * cx);
-      P = vec3(P.x, P.y * cy - P.z * sn, P.y * sn + P.z * cy);
       vec3 N = vec3(sin(a), 0., cos(a));
-      N = vec3(N.x * cx + N.z * sx, 0., -N.x * sx + N.z * cx); N = vec3(N.x, -N.z * sn, N.z * cy);
       facing = dot(N, vec3(0., 0., ${CAM}.) - P);
       float w = ${CAM}. - P.z;
       gl_Position = vec4(P.x * ${CAM}. / aspect, P.y * ${CAM}., (w - 3.) * .2 * w, w);
@@ -221,7 +217,6 @@
   let target = REST, pos = REST, ease = .09, fade = 1, fadeTo = 1;
   let tx = 0, ty = 0, mx = 0, my = 0, hover = null, raf = 0, bg = [0, 0, 0];
   const REST_BULGE = .04; let bulge = 0;
-  const grow = new Map();
 
   const makeFigure = () => loadImage(canvas.dataset.figure).then(im => { figure = spiral.texture(im); kick(); }, () => {});
   const setCover = (c, src) => { const old = covers.get(c); if (old) spiral.gl.deleteTexture(old.t); covers.set(c, spiral.texture(src)); };
@@ -244,7 +239,7 @@
   const spin = d => { if (busy() || whirl && !settle()) return; target += d / PX; ease = .09; if (d) dir = Math.sign(d); drift = 0; lastSpin = performance.now(); root.classList.add('has-spun'); kick(); };
   function kick() { if (!raf && spiral) raf = requestAnimationFrame(draw); }
   // Left alone, the scene keeps turning slowly the way it was last scrolled.
-  // It waits while the cursor rests on a card or a case is focused from the keyboard.
+  // The cursor never changes that: only the grid follows it. It waits while a case is focused from the keyboard.
   const DRIFT = .07;                                         // cards per second
   let last = 0, drift = 0, dir = 1, lastSpin = -1e4, px = null, py = 0;
   const drifting = () => !reduce && !busy();
@@ -293,7 +288,7 @@
     if (whirl) whirlStep(f * 16.7 / 1000);
     else if (px !== null) hoverAt();
     if (!whirl && drifting()) {
-      const wait = typeof hover === 'number' || now - lastSpin < 500 || section.querySelector('.work button:focus-visible');
+      const wait = now - lastSpin < 500 || section.querySelector('.work button:focus-visible');
       drift += ((wait ? 0 : 1) - drift) * (1 - Math.pow(.96, f));
       const step = DRIFT * dir * drift * f * 16.7 / 1000;
       target += step; pos += step;
@@ -306,7 +301,7 @@
     bulge += (want - bulge) * at(Math.abs(want) > Math.abs(bulge) ? .16 : .07);
     const { gl, u } = spiral;
     spiral.size(); spiral.clear();
-    gl.uniform1f(u.R, R); gl.uniform1f(u.aspect, aspect); gl.uniform2f(u.tilt, mx * .1, my * .05); gl.uniform1f(u.bulge, REST_BULGE + bulge); gl.uniform3fv(u.bg, bg);
+    gl.uniform1f(u.R, R); gl.uniform1f(u.aspect, aspect); gl.uniform1f(u.bulge, REST_BULGE + bulge); gl.uniform3fv(u.bg, bg);
     const items = [];
     for (let i = Math.ceil(pos - SLOTS / 2); i < pos + SLOTS / 2; i++) { const d = i - pos; items.push({ i, d, z: Math.cos(d * STEP), c: cardAt(i) }); }
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);            // depth only sorts the folds inside one card
@@ -323,10 +318,8 @@
     gl.uniform1f(u.radius, 0);
     for (const it of items) {
       if (!figureDone && it.z >= 0) drawFigure();
-      const want = hover === it.i ? 1.08 : 1, g = (grow.get(it.i) || 1); const ng = g + (want - g) * .16;
-      if (Math.abs(want - ng) > .001) { grow.set(it.i, ng); moving = true; } else want === 1 ? grow.delete(it.i) : grow.set(it.i, want);
       const tex = covers.get(it.c);
-      gl.uniform1f(u.flat_, 0); gl.uniform2f(u.size, cw * ng, ch * ng); gl.uniform1f(u.ratio, tex.ratio); gl.uniform1f(u.radius, .024);
+      gl.uniform1f(u.flat_, 0); gl.uniform2f(u.size, cw, ch); gl.uniform1f(u.ratio, tex.ratio); gl.uniform1f(u.radius, .024);
       gl.uniform1f(u.ang, it.d * STEP); gl.uniform1f(u.y, -it.d * VSTEP); gl.uniform1f(u.alpha, fade);
       spiral.quad(tex);
     }
@@ -363,9 +356,7 @@
   function pick(cx, cy) {
     const r = canvas.getBoundingClientRect();
     const X = ((cx - r.left) / r.width * 2 - 1) * aspect, Y = 1 - (cy - r.top) / r.height * 2;
-    const a = mx * .1, b = my * .05;
-    const un = ([x, y, z]) => { const y1 = y * Math.cos(b) + z * Math.sin(b), z1 = -y * Math.sin(b) + z * Math.cos(b); return [x * Math.cos(a) - z1 * Math.sin(a), y1, x * Math.sin(a) + z1 * Math.cos(a)]; };
-    const o = un([0, 0, CAM]), d = un([X, Y, -CAM]);
+    const o = [0, 0, CAM], d = [X, Y, -CAM];
     const A = d[0] ** 2 + d[2] ** 2, B = o[0] * d[0] + o[2] * d[2], C0 = o[0] ** 2 + o[2] ** 2;
     for (const s of [-1, 1]) {
       if (s === 1 && figure) { const b = figureBox(); if (Math.abs(X) < b.w * .42 && Math.abs(Y - b.y) < b.h / 2) return 'figure'; }

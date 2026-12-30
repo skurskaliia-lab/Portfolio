@@ -1559,6 +1559,8 @@ body.home { position: relative; }
 .home__status { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 500; color: var(--text-muted); }
 .home .topbar > .hnav { right: auto; margin-left: auto; gap: clamp(18px, 2vw, 32px); }
 
+.home .hnav__link::after { bottom: -1px; }
+
 /* scene */
 .works { position: absolute; inset: 0; overflow: hidden; }
 .works__viewport { position: absolute; inset: 0; }
@@ -1567,17 +1569,13 @@ body.home { position: relative; }
 .works__grid path { fill: none; stroke: var(--text); stroke-opacity: .07; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 
 html.is-home .home .topbar { background: none; }   /* no band across the top: the scene runs to the edge */
-/* a light backing under every fixed text, so it stays readable while cards pass below */
-.home .topbar > :is(.brand, .home__status, .hnav), .home__foot > * { position: relative; isolation: isolate; }
-.home__intro, .home__cats { isolation: isolate; }
-.home :is(.brand, .home__status, .hnav, .home__intro, .home__cats)::before, .home__foot > :is(p, ul)::before {
-  content: ""; position: absolute; z-index: -1; inset: var(--back-y, -14px) var(--back-x, -14px); border-radius: 14px;
-  background: rgba(252, 252, 251, .84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+/* No backings: the fixed text inverts whatever passes below it (as on 6g-studio.com), so it stays readable.
+   Colours here are therefore inverted: white shows as black on the light page. */
+.home .topbar, .home__intro, .home__cats, .home__foot {
+  mix-blend-mode: difference; color: var(--text);
+  --text: #fafaf9; --text-soft: #c4c4c3; --text-muted: #969695; --ok: #c02d91;
 }
-.home .brand { --back-y: 0px; }
-.home__status, .home .hnav { --back-y: -8px; }
-.home .hnav { --back-y: -6px; }
-.home__foot > * { --back-y: -2px; }
+.home .status-dot { animation: none; box-shadow: 0 0 0 3px rgba(192, 45, 145, .28); }
 
 /* side blocks */
 .home__panel { pointer-events: none; }
@@ -1603,7 +1601,7 @@ html.is-home .home .filter { background: none; }
 .home__foot a { pointer-events: auto; display: inline-block; padding: 6px 0; color: var(--text); font: inherit; font-weight: 600; }
 .home__foot a:hover { text-decoration: underline dotted; text-underline-offset: 4px; }
 .home__foot > p { padding: 6px 0; justify-self: start; }
-.home__hint { padding: 6px 12px !important; border-radius: var(--r-pill); background: var(--bg); transition: opacity .5s; }
+.home__hint { transition: opacity .5s; }
 .has-spun .home__hint { opacity: 0; }
 
 /* the spiral is the visible gallery; the list is for keyboards and screen readers */
@@ -1633,22 +1631,17 @@ html.is-home .home .filter { background: none; }
   .home .topbar > .hnav { display: flex; gap: clamp(12px, 4.4vw, 30px); }
   .home .hnav__link { font-size: 14px; line-height: 20px; padding: 0; }
   .home .hnav__link::before { content: ""; position: absolute; inset: -12px -6px; }      /* comfortable to tap */
-  .home .topbar > :is(.brand, .hnav)::before { --back-y: -2px; --back-x: -8px; border-radius: 8px; }
-  .home .topbar > .hnav::before { bottom: -10px; }
   .home__panel { position: static; }
-  .home__intro { left: var(--edge); top: calc(var(--frame) + 38px); bottom: auto; margin: 0; width: auto; --back-y: -2px; --back-x: -8px; }
+  .home__intro { left: var(--edge); top: calc(var(--frame) + 38px); bottom: auto; margin: 0; width: auto; }
   .home__title { font-size: 10px; font-weight: 600; line-height: 14px; color: var(--text-muted); }
   .home__bio { display: none; }                       /* About tells it */
   .home__cta { position: fixed; left: var(--edge); bottom: calc(var(--frame) + 12px); margin: 0; padding: 0; border: 0; font-size: 10px; line-height: 20px; }
-  .home__cta { isolation: isolate; }
-  .home__cta::before { content: ""; position: absolute; z-index: -1; inset: -2px -8px; border-radius: 8px; background: rgba(252, 252, 251, .84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .home__foot { left: auto; bottom: calc(var(--frame) + 12px); display: block; font-size: 10px; }
   .home__foot > p { display: none; }
   .home__foot ul { gap: 14px; }
-  .home__foot > ul::before { --back-y: -2px; --back-x: -8px; border-radius: 8px; }
   .home__foot a { padding: 0; line-height: 20px; }
-  .home__cats { left: 0; right: 0; top: auto; bottom: calc(var(--frame) + 49px); margin: 0; padding: 0; width: auto; display: grid; justify-items: center; align-items: end; z-index: 4; }
-  .home .home__cats::before { display: none; }
+  .home__cats { left: 0; right: 0; top: auto; bottom: calc(var(--frame) + 49px); margin: 0; padding: 0; width: auto; display: grid; justify-items: center; align-items: end; z-index: 4;
+    mix-blend-mode: normal; --text: #0d0d0e; --text-soft: #3b3b3c; --text-muted: #6d6d6d; }      /* button and list have their own surface */
   .home__cats > * { grid-area: 1 / 1; }
   .cats-btn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; color: var(--text); font: 600 11px/1 var(--font-wide); font-stretch: 151%; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: opacity .15s .1s; }
   .cats-btn, .cats-panel { background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
