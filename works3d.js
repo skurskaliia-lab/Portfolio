@@ -63,6 +63,25 @@
       big(c.label, Math.min(w, h * 1.5) * .118, w / 2, h / 2);
       text(pad(c.i + 1), m, h - m, w * .026, 'left', 500);
       text(c.catName, w - m, h - m, w * .026, 'right', 500);
+    } else if (v === 1 && c.cat === 'ads') {    // one ad in three formats
+      const box = (px, py, bw, bh) => {
+        x.globalAlpha = .16; x.beginPath(); x.roundRect(px, py, bw, bh, 16); x.fill();
+        x.globalAlpha = .9; x.beginPath(); x.roundRect(px + bw * .1, py + bh - 64, Math.min(bw * .5, 150), 36, 18); x.fill();
+        x.globalAlpha = .5; x.beginPath(); x.arc(px + bw * .5, py + bh * .38, Math.min(bw, bh) * .2, 0, 7); x.fill();
+      };
+      const H0 = h - m * 2; box(m, m, H0 * .5625, H0);
+      const rx = m * 1.6 + H0 * .5625, rw = w - rx - m; box(rx, m, rw, H0 * .52); box(rx, m * 1.6 + H0 * .52, rw, H0 * .48 - m * .6);
+    } else if (v === 1 && c.cat === 'social') { // a feed on a phone
+      const pw = h * .62, px = (w - pw) / 2, g = 10, s = (pw - 60 - g * 2) / 3;
+      x.globalAlpha = .9; x.beginPath(); x.roundRect(px, m, pw, h, 46); x.stroke();
+      x.beginPath(); x.arc(px + 72, m + 76, 34, 0, 7); x.fill();
+      x.globalAlpha = .3; x.beginPath(); x.roundRect(px + 126, m + 56, pw * .4, 16, 8); x.roundRect(px + 126, m + 84, pw * .26, 16, 8); x.fill();
+      for (let i = 0; i < 12; i++) { x.globalAlpha = i % 4 ? .18 : .8; x.beginPath(); x.roundRect(px + 30 + (i % 3) * (s + g), m + 140 + Math.floor(i / 3) * (s + g), s, s, 10); x.fill(); }
+    } else if (v === 1 && c.cat === 'branding') { // a mark with its colours
+      x.globalAlpha = .95; x.beginPath(); x.arc(w * .29, h * .36, h * .2, Math.PI / 2, Math.PI * 1.5); x.fill();
+      x.beginPath(); x.arc(w * .29, h * .44, h * .2, Math.PI * 1.5, Math.PI / 2); x.fill();
+      [.9, .55, .3, .14].forEach((o, i) => { x.globalAlpha = o; x.beginPath(); x.roundRect(w * .58 + (i % 2) * w * .17, h * .2 + Math.floor(i / 2) * w * .17, w * .155, w * .155, 14); x.fill(); });
+      x.globalAlpha = 1; text('Aa', m, h - m, h * .17);
     } else if (v === 1) {                       // a page wireframe
       x.globalAlpha = .9; x.beginPath(); x.roundRect(m * 1.6, m * 1.6, w - m * 3.2, h, 22); x.stroke();
       x.globalAlpha = .22;

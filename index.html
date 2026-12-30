@@ -98,7 +98,7 @@
   <meta name="theme-color" content="#1a1b1e">
   <script>/* theme before first paint: saved choice, light by default */
     (function(d){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark'&&t!=='light'){t='light'}d.dataset.theme=t})(document.documentElement);</script>
-  <link rel="stylesheet" href="styles.css?v=202612301845">
+  <link rel="stylesheet" href="styles.css?v=202612301905">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
   <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
@@ -141,9 +141,9 @@
       <section class="home__cats" aria-label="Works">
         <div class="filters" role="group" aria-label="Filter works">
           <button type="button" class="filter is-active" data-filter="all">All works<sup></sup></button>
-          <button type="button" class="filter" data-filter="landing">Landing page<sup></sup></button>
-          <button type="button" class="filter" data-filter="ecommerce">E-commerce<sup></sup></button>
-          <button type="button" class="filter" data-filter="portfolio">Portfolio<sup></sup></button>
+          <button type="button" class="filter" data-filter="ads">Ad Creatives<sup></sup></button>
+          <button type="button" class="filter" data-filter="social">Social Media<sup></sup></button>
+          <button type="button" class="filter" data-filter="web">Websites<sup></sup></button>
           <button type="button" class="filter" data-filter="branding">Branding<sup></sup></button>
         </div>
       </section>
@@ -152,16 +152,16 @@
     <!-- PLACEHOLDER WORKS: replace the title, data-client and data-year, and add
          data-images="cover.webp, image-2.webp, ..." (first one = card in the spiral) -->
     <ol class="works__list" data-placeholder>
-          <li class="work" data-cat="landing" data-cat-name="Landing page" data-client="Client name" data-year="Year" data-art="Landing|Page"><button type="button">Project One</button></li>
-          <li class="work" data-cat="ecommerce" data-cat-name="E-commerce" data-client="Client name" data-year="Year" data-art="Online|Store"><button type="button">Project Two</button></li>
-          <li class="work" data-cat="portfolio" data-cat-name="Portfolio" data-client="Client name" data-year="Year" data-art="Portfolio|Site"><button type="button">Project Three</button></li>
-          <li class="work" data-cat="landing" data-cat-name="Landing page" data-client="Client name" data-year="Year" data-art="Product|Launch"><button type="button">Project Four</button></li>
-          <li class="work" data-cat="ecommerce" data-cat-name="E-commerce" data-client="Client name" data-year="Year" data-art="Shop|Redesign"><button type="button">Project Five</button></li>
-          <li class="work" data-cat="portfolio" data-cat-name="Portfolio" data-client="Client name" data-year="Year" data-art="Creator|Portfolio"><button type="button">Project Six</button></li>
-          <li class="work" data-cat="landing" data-cat-name="Landing page" data-client="Client name" data-year="Year" data-art="Event|Page"><button type="button">Project Seven</button></li>
-          <li class="work" data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Visual|Identity"><button type="button">Project Eight</button></li>
+          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="Static|Ads"><button type="button">Project One</button></li>
+          <li class="work" data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Social|Posts"><button type="button">Project Two</button></li>
+          <li class="work" data-cat="web" data-cat-name="Websites" data-client="Client name" data-year="Year" data-art="Landing|Page"><button type="button">Project Three</button></li>
+          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="Video|Ads"><button type="button">Project Four</button></li>
+          <li class="work" data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Visual|Identity"><button type="button">Project Five</button></li>
+          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="Banner|Set"><button type="button">Project Six</button></li>
+          <li class="work" data-cat="web" data-cat-name="Websites" data-client="Client name" data-year="Year" data-art="Online|Store"><button type="button">Project Seven</button></li>
+          <li class="work" data-cat="social" data-cat-name="Social Media" data-client="Client name" data-year="Year" data-art="Reels &amp;|Stories"><button type="button">Project Eight</button></li>
           <li class="work" data-cat="branding" data-cat-name="Branding" data-client="Client name" data-year="Year" data-art="Logo &amp;|Brand Book"><button type="button">Project Nine</button></li>
-          <li class="work" data-cat="ecommerce" data-cat-name="E-commerce" data-client="Client name" data-year="Year" data-art="Product|Cards"><button type="button">Project Ten</button></li>
+          <li class="work" data-cat="ads" data-cat-name="Ad Creatives" data-client="Client name" data-year="Year" data-art="Launch|Campaign"><button type="button">Project Ten</button></li>
         </ol>
   </main>
 
@@ -176,11 +176,11 @@
   </footer>
 
 
-  <script src="works3d.js?v=202612301845" defer></script>
-  <script src="menu.js?v=202612301845" defer></script>
-  <script src="overlay.js?v=202612301845" defer></script>
-  <script src="theme.js?v=202612301845" defer></script>
-  <script src="preloader.js?v=202612301845" defer></script>
-  <script src="fade.js?v=202612301845" defer></script>
+  <script src="works3d.js?v=202612301905" defer></script>
+  <script src="menu.js?v=202612301905" defer></script>
+  <script src="overlay.js?v=202612301905" defer></script>
+  <script src="theme.js?v=202612301905" defer></script>
+  <script src="preloader.js?v=202612301905" defer></script>
+  <script src="fade.js?v=202612301905" defer></script>
 </body>
 </html>
