@@ -9,8 +9,7 @@
 
   const page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
   const LINKS = [
-    ['Home', 'index.html', 'index'],
-    ['Works', 'index.html#works', ''],
+    ['Works', 'index.html', 'index'],
     ['About', '#about', 'about'],
     ['Contact', 'contact.html', 'contact'],
   ];

@@ -1,4 +1,4 @@
-// Works: a 3D spiral of case cards that turns with the page scroll and never ends,
+// Home: a 3D spiral of case cards around Lia's photo. Wheel, swipe or arrow keys spin it, endlessly;
 // plus the case popup (window that grows out of the centre, images that bend while scrolling).
 //
 // Cases live in index.html as <li class="work">. To use real pictures add
@@ -50,7 +50,7 @@
     const m = w * .06;
     x.fillStyle = x.strokeStyle = ink;
     const text = (s, px, py, size, align = 'left', weight = 700) => {
-      x.font = `${weight} ${size}px Roboto, system-ui, sans-serif`;
+      x.font = `${weight} ultra-expanded ${size}px "Roboto Flex", Roboto, system-ui, sans-serif`;
       x.textAlign = align; x.textBaseline = 'alphabetic'; x.fillText(s, px, py);
     };
     const big = (lines, size, cx, cy) => {
@@ -60,7 +60,7 @@
     };
     x.lineWidth = 3;
     if (v === 0) {
-      big(c.label, Math.min(w, h * 1.5) * .17, w / 2, h / 2);
+      big(c.label, Math.min(w, h * 1.5) * .118, w / 2, h / 2);
       text(pad(c.i + 1), m, h - m, w * .026, 'left', 500);
       text(c.catName, w - m, h - m, w * .026, 'right', 500);
     } else if (v === 1) {                       // a page wireframe
@@ -74,7 +74,7 @@
       x.globalAlpha = .85; for (let i = 1; i < 9; i++) { x.beginPath(); x.arc(w * .5, h * .5, i * w * .075, 0, 7); x.stroke(); }
       x.globalAlpha = 1; x.beginPath(); x.arc(w * .5, h * .5, w * .15, 0, 7); x.fill();
     } else if (v === 3) {                       // big number
-      big([pad(c.i + 1)], h * .92, w / 2, h / 2);
+      big([pad(c.i + 1)], h * .8, w / 2, h / 2);
     } else {                                    // tiles
       const n = 4, s = (w - m * 2) / n;
       for (let r = 0; r * s < h; r++) for (let k = 0; k < n; k++) {
@@ -198,20 +198,14 @@
 
   if (!spiral) { root.classList.add('no-webgl'); }     // the plain list of cases stays visible (styles.css)
 
-  const covers = new Map(); let word = null;
+  const covers = new Map(); let figure = null;
   let W = 1, H = 1, aspect = 1, R = 1, cw = .6, ch = .39, portrait = false;
-  let loop = 1, top0 = 0, base = 0, target = 0, pos = null, fade = 1, fadeTo = 1;
-  let tx = 0, ty = 0, mx = 0, my = 0, hover = null, raf = 0, seen = false, bg = [0, 0, 0], ink = '#fff';
+  const REST = -.5;                                          // at rest two cards stand on both sides of Lia
+  let target = REST, pos = REST, ease = .09, fade = 1, fadeTo = 1;
+  let tx = 0, ty = 0, mx = 0, my = 0, hover = null, raf = 0, bg = [0, 0, 0];
   const grow = new Map();
 
-  const makeWord = () => {
-    const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 460;
-    const x = cv.getContext('2d'); x.fillStyle = ink; x.font = '700 440px Roboto, system-ui, sans-serif';
-    if ('letterSpacing' in x) x.letterSpacing = '-16px';
-    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText('Works', 800, 385);
-    if (word) spiral.gl.deleteTexture(word.t);
-    word = spiral.texture(cv);
-  };
+  const makeFigure = () => loadImage(canvas.dataset.figure).then(im => { figure = spiral.texture(im); kick(); }, () => {});
   const makeCover = c => {
     const old = covers.get(c); if (old) spiral.gl.deleteTexture(old.t);
     covers.set(c, spiral.texture(placeholder(c, 0, portrait ? 55 / 85 : 85 / 55)));
@@ -220,39 +214,28 @@
   const readTheme = () => {
     const s = getComputedStyle(root), m = s.getPropertyValue('--bg').trim().replace('#', '');
     bg = [0, 2, 4].map(i => parseInt(m.slice(i, i + 2), 16) / 255);
-    ink = s.getPropertyValue('--text').trim();
   };
   const measure = () => {
     W = canvas.clientWidth; H = canvas.clientHeight; aspect = W / H;
     const wasPortrait = portrait;
-    portrait = W <= 640;                                     // phones: upright cards, like before
-    if (portrait) { ch = .44; cw = ch * 55 / 85; R = clamp(aspect * .78, .3, .6); }
-    else { cw = Math.min(.62, aspect * .46); ch = cw * 55 / 85; R = clamp(aspect * .66, .5, 1.12); }
-    loop = (section.offsetHeight - H) / 2;                   // the section holds two loops of scroll
-    top0 = section.getBoundingClientRect().top + scrollY;
+    portrait = W <= 640;                                     // phones: upright cards
+    if (portrait) { ch = .46; cw = ch * 55 / 85; R = clamp(aspect * .72, .3, .7); }
+    else { cw = Math.min(.6, aspect * .42); ch = cw * 55 / 85; R = clamp(aspect * .56, .5, 1.02); }
     if (wasPortrait !== portrait) cases.forEach(makeCover);
   };
 
-  let idle = 0, touching = false;
-  const progress = () => (scrollY - top0) / loop * SLOTS;
-  // Endless scroll: one loop further down looks exactly the same, so step back by one loop unnoticed.
-  const rewind = () => { base += SLOTS; scrollTo({ top: scrollY - loop, behavior: 'instant' }); };
-  const settle = () => { if (!touching && !popup.isOpen && progress() >= SLOTS) { rewind(); onScroll(); } };
-  const onScroll = () => {
-    if (progress() > SLOTS * 1.96) rewind();
-    target = progress() + base;
-    clearTimeout(idle); idle = setTimeout(settle, 220);
-    kick();
-  };
-
-  const visible = () => { const r = section.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  // The page itself does not scroll: wheel, swipe and keys turn the spiral, so it never ends.
+  const PX = 190;                                            // scroll pixels per card
+  const busy = () => popup.isOpen || root.classList.contains('menu-open') || root.classList.contains('ov-open') || root.classList.contains('has-intro') && !root.classList.contains('intro-out');
+  const spin = d => { if (busy()) return; target += d / PX; ease = .09; root.classList.add('has-spun'); kick(); };
   function kick() { if (!raf && spiral) raf = requestAnimationFrame(draw); }
-  function draw() {
+  let last = 0;
+  function draw(now) {
     raf = 0;
-    if (!visible() || popup.isOpen) return;
-    if (pos === null) pos = target;
-    const k = reduce ? 1 : .09;
-    pos += (target - pos) * k; mx += (tx - mx) * .06; my += (ty - my) * .06; fade += (fadeTo - fade) * .2;
+    const f = clamp((now - last) / 16.7, .2, 4); last = now;     // same speed on 60 and 120 Hz screens
+    if (popup.isOpen) return;
+    const at = v => 1 - Math.pow(1 - v, f), k = reduce ? 1 : at(ease);
+    pos += (target - pos) * k; mx += (tx - mx) * at(.06); my += (ty - my) * at(.06); fade += (fadeTo - fade) * at(.2);
     const { gl, u } = spiral, n = list.length;
     spiral.size(); spiral.clear();
     gl.uniform1f(u.R, R); gl.uniform1f(u.aspect, aspect); gl.uniform2f(u.tilt, mx * .1, my * .05); gl.uniform3fv(u.bg, bg);
@@ -261,16 +244,17 @@
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);            // depth only sorts the folds inside one card
     items.sort((a, b) => a.z - b.z);
     let moving = Math.abs(target - pos) > .0008 || Math.abs(tx - mx) + Math.abs(ty - my) > .002 || Math.abs(fadeTo - fade) > .004;
-    let wordDone = false;
-    const drawWord = () => {
-      wordDone = true;
-      const w = portrait ? aspect * 1.7 : Math.min(aspect * 1.25, 2.3), h = w * 460 / 1600;
-      gl.uniform1f(u.flat_, 1); gl.uniform2f(u.size, w, h); gl.uniform1f(u.ratio, w / h); gl.uniform1f(u.y, 0); gl.uniform1f(u.alpha, 1); gl.uniform1f(u.radius, 0);
-      spiral.quad(word);
+    let figureDone = false;
+    const drawFigure = () => {
+      figureDone = true;
+      if (!figure) return;
+      const { w, h, y } = figureBox();
+      gl.uniform1f(u.flat_, 1); gl.uniform2f(u.size, w, h); gl.uniform1f(u.ratio, w / h); gl.uniform1f(u.y, y); gl.uniform1f(u.alpha, 1); gl.uniform1f(u.radius, 0);
+      spiral.quad(figure);
     };
     gl.uniform1f(u.radius, 0);
     for (const it of items) {
-      if (!wordDone && it.z >= 0) drawWord();
+      if (!figureDone && it.z >= 0) drawFigure();
       const want = hover === it.i ? 1.08 : 1, g = (grow.get(it.i) || 1); const ng = g + (want - g) * .16;
       if (Math.abs(want - ng) > .001) { grow.set(it.i, ng); moving = true; } else want === 1 ? grow.delete(it.i) : grow.set(it.i, want);
       const tex = covers.get(it.c);
@@ -278,9 +262,12 @@
       gl.uniform1f(u.ang, it.d * STEP); gl.uniform1f(u.y, -it.d * VSTEP); gl.uniform1f(u.alpha, fade);
       spiral.quad(tex);
     }
-    if (!wordDone) drawWord();
+    if (!figureDone) drawFigure();
     if (moving) kick();
   }
+
+  // Lia stands on the bottom edge of the canvas
+  const figureBox = () => { const h = Math.min(1.72, aspect * (portrait ? 2 : 1.7)), w = h * (figure ? figure.ratio : .45); return { w, h, y: -1.02 + h / 2 }; };
 
   // Which card is under the pointer: shoot a ray at the cylinder, nearest side first
   function pick(cx, cy) {
@@ -292,6 +279,7 @@
     const A = d[0] ** 2 + d[2] ** 2, B = o[0] * d[0] + o[2] * d[2], C = o[0] ** 2 + o[2] ** 2 - R * R, q = B * B - A * C;
     if (q < 0) return null;
     for (const s of [-1, 1]) {
+      if (s === 1 && figure) { const b = figureBox(); if (Math.abs(X) < b.w * .42 && Math.abs(Y - b.y) < b.h / 2) return 'figure'; }
       const t = (-B + s * Math.sqrt(q)) / A, th = Math.atan2(o[0] + d[0] * t, o[2] + d[2] * t), h = o[1] + d[1] * t;
       for (let i = Math.ceil(pos - SLOTS / 2); i < pos + SLOTS / 2; i++) {
         const u = i - pos, da = mod(th - u * STEP + Math.PI, 2 * Math.PI) - Math.PI;
@@ -302,9 +290,7 @@
   }
 
   /* ---------- Filters ---------- */
-  const countEl = section.querySelector('.works__num');
   const filters = [...section.querySelectorAll('.filter')];
-  if (countEl) countEl.textContent = pad(cases.length);
   filters.forEach(b => {
     const pickList = () => b.dataset.filter === 'all' ? cases : cases.filter(c => c.cat === b.dataset.filter);
     b.querySelector('sup').textContent = pickList().length;
@@ -313,7 +299,7 @@
       filters.forEach(o => { o.classList.toggle('is-active', o === b); o.setAttribute('aria-pressed', String(o === b)); });
       const next = pickList();
       fadeTo = 0; kick();
-      setTimeout(() => { list = next; cases.forEach(c => { c.el.hidden = !next.includes(c); }); if (countEl) countEl.textContent = pad(next.length); fadeTo = 1; kick(); }, spiral && !reduce ? 260 : 0);
+      setTimeout(() => { list = next; cases.forEach(c => { c.el.hidden = !next.includes(c); }); fadeTo = 1; kick(); }, spiral && !reduce ? 260 : 0);
     });
   });
 
@@ -455,7 +441,7 @@
         [title, meta, closeBtn, nav, cv, stage, panel, shade].forEach(n => n.getAnimations().forEach(a => a.cancel()));
         if (scene) drop();
         if (opener && opener.focus) opener.focus({ preventScroll: true });
-        onScroll(); kick();
+        kick();
       }, () => {});
     };
     const go = d => {
@@ -503,23 +489,56 @@
     // keyboard: the focused case turns to the front
     c.btn.addEventListener('focus', () => {
       if (!spiral || !c.btn.matches(':focus-visible')) return;
-      const j = list.indexOf(c), n = list.length;
-      for (let p = 0; p < SLOTS; p++) if (mod(p + base, n) === j) { scrollTo({ top: top0 + p / SLOTS * loop, behavior: 'instant' }); break; }
+      const j = list.indexOf(c), n = list.length, now = Math.round(target);
+      let d = mod(j - now, n); if (d > n / 2) d -= n;
+      target = now + d; ease = .09; kick();
     });
   });
   if (!spiral) return;
 
   /* ---------- Start ---------- */
-  const boot = () => { readTheme(); measure(); cases.forEach(c => covers.has(c) || makeCover(c)); makeWord(); onScroll(); };
+  const boot = () => { readTheme(); measure(); cases.forEach(c => covers.has(c) || makeCover(c)); makeFigure(); kick(); };
   boot();
-  // redraw the placeholder lettering once Roboto has arrived
-  if (document.fonts && document.fonts.load) Promise.all(['700 40px Roboto', '500 40px Roboto'].map(f => document.fonts.load(f))).then(() => { cases.forEach(makeCover); makeWord(); kick(); }, () => {});
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { measure(); onScroll(); });
-  addEventListener('load', () => { measure(); onScroll(); });
-  new MutationObserver(() => { readTheme(); makeWord(); kick(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  addEventListener('touchstart', () => { touching = true; }, { passive: true });
-  ['touchend', 'touchcancel'].forEach(t => addEventListener(t, () => { touching = false; clearTimeout(idle); idle = setTimeout(settle, 220); }, { passive: true }));
+  drawGrid();
+  // redraw the placeholder lettering once the web font has arrived
+  if (document.fonts && document.fonts.load) Promise.all(['700 ultra-expanded 40px "Roboto Flex"', '500 ultra-expanded 40px "Roboto Flex"'].map(f => document.fonts.load(f))).then(() => { cases.forEach(makeCover); kick(); }, () => {});
+  addEventListener('resize', () => { measure(); kick(); });
+  new MutationObserver(() => { readTheme(); kick(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // the cards whirl in when the page appears
+  if (!reduce) {
+    pos = -5; fade = 0; ease = .035;
+    if (root.classList.contains('has-intro')) { target = -5; fadeTo = 0; document.addEventListener('intro:leaving', () => { target = REST; fadeTo = 1; kick(); }, { once: true }); }
+  }
+
+  // faint lines of a room seen from the inside of the cylinder
+  function drawGrid() {
+    const g = section.querySelector('.works__grid'); let d = '';
+    for (let i = -4; i <= 4; i++) { const x = i * 21; d += `M${x * 1.06} -100Q${x * .98} 0 ${x * 1.06} 100`; }
+    for (let i = -4; i <= 4; i++) { const y = (i + .5) * 22; d += `M-100 ${y * 1.16}Q0 ${y * .88} 100 ${y * 1.16}`; }
+    g.innerHTML = `<path d="${d}"/>`;
+  }
+
+  /* ---------- Input ---------- */
+  addEventListener('wheel', e => {
+    if (busy() || e.ctrlKey) return;
+    const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    spin(d * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1));
+  }, { passive: true });
+  let lx = 0, ly = 0, lt = 0, v = 0;
+  canvas.addEventListener('touchstart', e => { lx = e.touches[0].clientX; ly = e.touches[0].clientY; lt = e.timeStamp; v = 0; }, { passive: true });
+  canvas.addEventListener('touchmove', e => {                // up or left = forward
+    if (e.cancelable) e.preventDefault();
+    const x = e.touches[0].clientX, y = e.touches[0].clientY, dx = lx - x, dy = ly - y, d = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+    v = v * .6 + d / Math.max(1, e.timeStamp - lt) * .4; lx = x; ly = y; lt = e.timeStamp;
+    spin(d * 1.5);
+  }, { passive: false });
+  canvas.addEventListener('touchend', e => { if (e.timeStamp - lt < 60) spin(v * 420); }, { passive: true });
+  addEventListener('keydown', e => {
+    if (busy() || e.defaultPrevented) return;
+    const d = { ArrowDown: 1, ArrowRight: 1, PageDown: 3, ArrowUp: -1, ArrowLeft: -1, PageUp: -3 }[e.key];
+    if (d) { e.preventDefault(); spin(d * PX); }
+  });
 
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
@@ -529,7 +548,13 @@
     kick();
   });
   canvas.addEventListener('pointerleave', () => { tx = ty = 0; hover = null; canvas.style.cursor = ''; kick(); });
-  canvas.addEventListener('click', e => { const i = pick(e.clientX, e.clientY); if (i !== null) { hover = null; canvas.style.cursor = ''; popup.open(list[mod(i, list.length)]); } });
+  canvas.addEventListener('click', e => {
+    const i = pick(e.clientX, e.clientY);
+    if (i === null) return;
+    hover = null; canvas.style.cursor = '';
+    if (i === 'figure') { const a = document.querySelector('a[href="#about"]'); if (a) a.click(); return; }   // the photo opens About
+    popup.open(list[mod(i, list.length)]);
+  });
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
-  canvas.addEventListener('webglcontextrestored', () => { spiral.init(); covers.clear(); word = null; boot(); });
+  canvas.addEventListener('webglcontextrestored', () => { spiral.init(); covers.clear(); figure = null; boot(); });
 })();
