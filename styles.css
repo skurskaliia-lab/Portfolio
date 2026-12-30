@@ -1689,3 +1689,9 @@ html.ov-open .ov__inner > :nth-child(n+7) { transition-delay: .77s; }
   :root { --card-w: min(80vw, (100svh - var(--nav-h) - 220px) * 55 / 85); }
   .work__art { aspect-ratio: 55 / 85; max-height: none; }
 }
+
+/* Home loading sign: small galloping horse instead of the greetings */
+.preloader__gif { width: 88px; height: auto; opacity: 0; transition: opacity .35s ease-out; }
+.preloader.is-on .preloader__gif { opacity: 1; }
+html.intro-out .preloader__gif { opacity: 0; transition-duration: .3s; }
+@media (max-width: 640px) { .preloader__gif { width: 72px; } }
