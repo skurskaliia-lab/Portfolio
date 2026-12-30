@@ -1633,22 +1633,31 @@ html.is-home .home .filter { background: none; }
 }
 @media (max-width: 1100px) { .home__status { display: none; } }
 @media (max-width: 768px) { .home .topbar { padding-top: calc(var(--frame) + 14px); } }
+.cats-btn { display: none; }
+/* phones: name and bio on top, the scene in the middle, one button at the bottom that opens the categories */
 @media (max-width: 640px) and (min-height: 501px) {
-  .home__panel { bottom: calc(var(--frame) + 60px); flex-direction: column; align-items: stretch; gap: 10px; }
-  .home__cats { order: -1; padding: 0; margin: 0 calc(var(--edge) * -1); }
+  .home__panel { inset: 0; display: block; }
+  .home__intro { position: absolute; left: var(--edge); right: auto; top: calc(var(--frame) + 74px); bottom: auto; width: fit-content; max-width: 236px; --back-y: -8px; --back-x: -8px; }
+  .home__title { font-size: 17px; }
+  .home__bio { margin-top: 6px; font-size: 12px; line-height: 1.4; }
+  .home__cta { margin-top: 2px; }
+  .home__foot { display: none; }          /* the links are in the side menu */
+  .home__cats { position: absolute; left: 0; right: 0; bottom: max(20px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; padding: 0; pointer-events: none; }
   .home .home__cats::before { display: none; }
-  .home .filters { display: flex; gap: 6px; overflow-x: auto; padding: 0 calc(var(--edge) - 10px); scrollbar-width: none; margin: 0; }
-  html.is-home .home .filter { height: 36px; padding: 0 10px; border-radius: 10px; color: var(--text-soft); background: rgba(252, 252, 251, .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .cats-btn { grid-row: 2; display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: rgba(252, 252, 251, .94); color: var(--text); box-shadow: 0 0 0 1px rgba(13, 13, 14, .07), 0 10px 30px rgba(13, 13, 14, .22); font: 600 13px/1 var(--font-wide, inherit); text-transform: uppercase; cursor: pointer; }
+  .cats-btn sup { font-size: 10px; line-height: 1; opacity: .65; align-self: start; margin-top: 13px; }
+  .cats-btn svg { margin-left: 4px; transition: rotate .3s; }
+  .is-open .cats-btn svg { rotate: 180deg; }
+  .cats-btn:focus-visible { outline: 2px solid #161616; outline-offset: 3px; }
+  .home .filters { grid-row: 1; display: grid; justify-items: stretch; width: 232px; padding: 8px; border-radius: 18px; background: rgba(252, 252, 251, .92); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 0 0 1px rgba(13, 13, 14, .07), 0 18px 50px rgba(13, 13, 14, .14);
+    visibility: hidden; opacity: 0; transform: translateY(14px) scale(.94); transform-origin: 50% 100%; transition: opacity .18s, transform .22s ease-in, visibility 0s .22s; }
+  .home .is-open .filters { visibility: visible; opacity: 1; transform: none; transition: opacity .18s, transform .42s cubic-bezier(.3, 1.35, .5, 1); }
+  html.is-home .home .filter, html.is-home .home .filter.is-active { display: flex; justify-content: space-between; height: 46px; padding: 0 14px; border-radius: 11px; font-size: 14px; background: none; }
+  html.is-home .home .filter.is-active { background: rgba(13, 13, 14, .06); }
   .home .filter::before { display: none; }
-  .home__intro { width: fit-content; max-width: 262px; --back-y: -10px; --back-x: -10px; }
-  .home__title { font-size: 19px; }
-  .home__bio { margin-top: 6px; font-size: 13px; line-height: 1.4; }
-  .home__cta { margin-top: 4px; }
-  .home__foot > * { --back-x: -10px; }
-  .home__foot { grid-template-columns: 1fr auto; font-size: 10px; }
-  .home__foot ul { gap: 14px; }
-  .home__hint { display: none; }
+  .home .filter sup { font-size: 11px; margin: 0; text-align: right; }
 }
+@media (prefers-reduced-motion: reduce) { .home .filters, .cats-btn svg { transition: none !important; } }
 @media (max-height: 500px) { .home__bio { display: none; } .home__intro { width: 24vw; } }
 
 /* "View work" beside the cursor over a card: the icon pops in, the label opens from it */

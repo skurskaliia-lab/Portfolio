@@ -3,7 +3,7 @@
 //
 // Cases live in index.html as <li class="work">. To use real pictures add
 //   data-images="assets/case-1/cover.webp, assets/case-1/2.webp"
-// The first picture is the card in the spiral. Without data-images a placeholder is drawn.
+// for the popup. The card in the spiral is always drawn from data-art, so all cards have one size.
 (() => {
   const section = document.querySelector('.works');
   const canvas = document.querySelector('.works__canvas');
@@ -23,7 +23,6 @@
     catName: el.dataset.catName,
     client: el.dataset.client,
     year: el.dataset.year,
-    ratio: +el.dataset.ratio || 0,
     label: (el.dataset.art || '').split('|'),
     images: (el.dataset.images || '').split(',').map(s => s.trim()).filter(Boolean),
   }));
@@ -183,13 +182,14 @@
       vec2 q = uv * 2. - 1., p = (uv - .5) * size;
       if (flat_ < .5) p *= 1. + bulge * .16 * (1. - q.yx * q.yx);         // convex: the sides bow out; concave: they bow in
       float Y = y + p.y;
-      // the cards lie on a sphere around the photo: widest in the middle, narrower towards the poles
-      float r = R * (1.06 - .34 * min(Y * Y, 1.3)) + bulge * .16 * min(1., R) * (1. - q.x * q.x) * (1. - q.y * q.y);
+      // the cards stand on a sphere around the photo: cards near the poles are closer to the axis. Mostly
+      // the whole card moves in (y), only a little of the curve goes into the card itself (Y)
+      float ys = mix(y, Y, .25), r = R * (1.05 - .2 * min(ys * ys, 1.3)) + bulge * .16 * min(1., R) * (1. - q.x * q.x) * (1. - q.y * q.y);
       float a = ang + p.x / R, z0 = r * cos(a), sy = abs(Y) * ${CAM}. / (${CAM}. - z0);
       // at the very top and bottom of the screen a card is pulled out sideways like a bell
       float g = min(max(0., sy - .74) / .26, 1.7) * (1. - flat_);
       bend = g;
-      vec3 P = flat_ > .5 ? vec3(p.x, Y, 0.) : vec3(r * sin(a) * (1. + g * g * 1.1), Y, z0);
+      vec3 P = flat_ > .5 ? vec3(p.x, Y, 0.) : vec3(r * sin(a) * (1. + g * g * .45), Y, z0);
       depth = flat_ > .5 ? 1. : cos(a);
       float cx = cos(tilt.x), sx = sin(tilt.x), cy = cos(tilt.y), sn = sin(tilt.y);
       P = vec3(P.x * cx + P.z * sx, P.y, -P.x * sx + P.z * cx);
@@ -228,21 +228,12 @@
   const REST = -.5;                                          // at rest two cards stand on both sides of Liah
   let target = REST, pos = REST, ease = .09, fade = 1, fadeTo = 1;
   let tx = 0, ty = 0, mx = 0, my = 0, hover = null, raf = 0, bg = [0, 0, 0];
-  const REST_BULGE = .35; let bulge = 0;
+  const REST_BULGE = .04; let bulge = 0;
   const grow = new Map();
 
   const makeFigure = () => loadImage(canvas.dataset.figure).then(im => { figure = spiral.texture(im); kick(); }, () => {});
   const setCover = (c, src) => { const old = covers.get(c); if (old) spiral.gl.deleteTexture(old.t); covers.set(c, spiral.texture(src)); };
-  const makeCover = c => {
-    if (!c.images[0]) return setCover(c, placeholder(c, 0, portrait ? 55 / 85 : 85 / 55));
-    if (covers.has(c)) return;
-    const blank = document.createElement('canvas'); blank.width = blank.height = 4;             // a grey card until the picture is there
-    const x = blank.getContext('2d'); x.fillStyle = '#e3e3e0'; x.fillRect(0, 0, 4, 4);
-    setCover(c, blank);
-    loadImage(c.images[0]).then(im => { setCover(c, im); kick(); }, () => {});
-  };
-  // every cover keeps its own proportions; all cards have about the same area
-  const dims = c => { const k = c.ratio || cw / ch, h = Math.min(Math.sqrt(cw * ch / k), portrait ? .5 : .62); return [h * k, h]; };
+  const makeCover = c => setCover(c, placeholder(c, 0, portrait ? 55 / 85 : 85 / 55));
   const readTheme = () => {
     const s = getComputedStyle(root), m = s.getPropertyValue('--bg').trim().replace('#', '');
     bg = [0, 2, 4].map(i => parseInt(m.slice(i, i + 2), 16) / 255);
@@ -318,8 +309,9 @@
     }
     const at = v => 1 - Math.pow(1 - v, f), k = reduce ? 1 : at(ease);
     pos += (target - pos) * k; mx += (tx - mx) * at(.06); my += (ty - my) * at(.06); fade += (fadeTo - fade) * at(.2);
+    const near = px !== null && !reduce ? 1 : 0; swell += (near - swell) * at(.06);
     // scrolling down makes the cards convex, scrolling up concave; at rest they are slightly convex
-    const speed = (pos - was) / (f * 16.7 / 1000), want = reduce ? 0 : clamp(speed / 5, -1, 1) * (speed > 0 ? .9 : 1.25);
+    const speed = (pos - was) / (f * 16.7 / 1000), want = reduce ? 0 : clamp(speed / 5, -1, 1) * (speed > 0 ? .13 : .2);
     bulge += (want - bulge) * at(Math.abs(want) > Math.abs(bulge) ? .16 : .07);
     const { gl, u } = spiral;
     spiral.size(); spiral.clear();
@@ -328,7 +320,7 @@
     for (let i = Math.ceil(pos - SLOTS / 2); i < pos + SLOTS / 2; i++) { const d = i - pos; items.push({ i, d, z: Math.cos(d * STEP), c: cardAt(i) }); }
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);            // depth only sorts the folds inside one card
     items.sort((a, b) => a.z - b.z);
-    let moving = !!whirl || Math.abs(want - bulge) > .004 || Math.abs(target - pos) > .0008 || Math.abs(tx - mx) + Math.abs(ty - my) > .002 || Math.abs(fadeTo - fade) > .004;
+    let moving = !!whirl || Math.abs(near - swell) > .004 || Math.abs(want - bulge) > .001 || Math.abs(target - pos) > .0008 || Math.abs(tx - mx) + Math.abs(ty - my) > .002 || Math.abs(fadeTo - fade) > .004;
     let figureDone = false;
     const drawFigure = () => {
       figureDone = true;
@@ -343,7 +335,7 @@
       const want = hover === it.i ? 1.08 : 1, g = (grow.get(it.i) || 1); const ng = g + (want - g) * .16;
       if (Math.abs(want - ng) > .001) { grow.set(it.i, ng); moving = true; } else want === 1 ? grow.delete(it.i) : grow.set(it.i, want);
       const tex = covers.get(it.c);
-      gl.uniform1f(u.flat_, 0); const [dw, dh] = dims(it.c); gl.uniform2f(u.size, dw * ng, dh * ng); gl.uniform1f(u.ratio, tex.ratio); gl.uniform1f(u.radius, .024);
+      gl.uniform1f(u.flat_, 0); gl.uniform2f(u.size, cw * ng, ch * ng); gl.uniform1f(u.ratio, tex.ratio); gl.uniform1f(u.radius, .024);
       gl.uniform1f(u.ang, it.d * STEP); gl.uniform1f(u.y, -it.d * VSTEP); gl.uniform1f(u.alpha, fade);
       spiral.quad(tex);
     }
@@ -355,22 +347,28 @@
   // Liah stands on the bottom edge of the canvas
   const figureBox = () => { const h = Math.min(1.72, aspect < 1 ? .55 + aspect * 1.55 : aspect * 1.7), w = h * (figure ? figure.ratio : .45); return { w, h, y: -1.02 + h / 2 }; };
 
-  // Faint grid behind the cards, drawn on a globe that fills the screen: square cells in the
-  // middle that bow and close up towards the edges. The globe rolls with the cards, much slower.
+  // Faint grid behind the cards: square cells at any screen size. It follows the cards, much
+  // slower. The cursor pushes the whole grid a little and swells the cells around it.
   const gridSvg = section.querySelector('.works__grid'), gridPath = gridSvg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+  let swell = 0;                                             // 0 no cursor .. 1 cursor over the scene
   function drawGrid() {
-    const S = Math.hypot(W, H) * .56, step = Math.max(W * .15, H * .19) / S, X = W / 2, Y = H / 2;      // radius in pixels, angle of a cell
-    const oa = mod((pos * .3 + mx * .18) * step, step), ob = mod(-pos * .13 * step, step), END = 1.45;
-    const at = (a, b) => { const x = Math.tan(a), y = Math.tan(b), k = S / Math.sqrt(x * x + y * y + 1); return `${(X + x * k).toFixed(1)} ${(Y + y * k).toFixed(1)}`; };
+    const S = Math.max(W * .16, H * .2);                     // side of a cell in pixels
+    const X = W / 2, Y = H / 2, q = .03 / (X * X + Y * Y), N = 24;
+    const ox = mod((pos * .3 - mx * .22) * S, S), oy = mod((-pos * .13 - my * .22) * S, S);
+    const gx = mx * X, gy = my * Y, rr = S * S * 1.6, amp = swell * .14;
+    const at = (x, y) => {
+      const m = 1 + q * (x * x + y * y), dx = x - gx, dy = y - gy, k = amp * Math.exp(-(dx * dx + dy * dy) / rr);
+      return `${(X + x * m + dx * k).toFixed(1)} ${(Y + y * m + dy * k).toFixed(1)}`;
+    };
+    const line = (a, b) => { let s = 'M' + at(...a); for (let k = 1; k <= N; k++) s += 'L' + at(a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N); return s; };
     let d = '';
-    const line = f => { for (let k = 0; k <= 36; k++) d += (k ? 'L' : 'M') + f((k / 18 - 1) * END); };
-    for (let t = oa - Math.ceil(END / step) * step; t < END; t += step) if (t > -END) line(k => at(t, k));
-    for (let t = ob - Math.ceil(END / step) * step; t < END; t += step) if (t > -END) line(k => at(k, t));
+    for (let x = ox - Math.ceil(X / S + 1) * S; x < X + S; x += S) d += line([x, -Y - 2], [x, Y + 2]);
+    for (let y = oy - Math.ceil(Y / S + 1) * S; y < Y + S; y += S) d += line([-X - 2, y], [X + 2, y]);
     gridSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     gridPath.setAttribute('d', d);
   }
 
-  // Which card is under the pointer: shoot a ray at the cylinder, nearest side first
+  // Which card is under the pointer: shoot a ray at each card's own ring of the sphere, nearest side first
   function pick(cx, cy) {
     const r = canvas.getBoundingClientRect();
     const X = ((cx - r.left) / r.width * 2 - 1) * aspect, Y = 1 - (cy - r.top) / r.height * 2;
@@ -378,29 +376,39 @@
     const un = ([x, y, z]) => { const y1 = y * Math.cos(b) + z * Math.sin(b), z1 = -y * Math.sin(b) + z * Math.cos(b); return [x * Math.cos(a) - z1 * Math.sin(a), y1, x * Math.sin(a) + z1 * Math.cos(a)]; };
     const o = un([0, 0, CAM]), d = un([X, Y, -CAM]);
     const A = d[0] ** 2 + d[2] ** 2, B = o[0] * d[0] + o[2] * d[2], C0 = o[0] ** 2 + o[2] ** 2;
-    if (B * B - A * (C0 - R * R) < 0) return null;
     for (const s of [-1, 1]) {
       if (s === 1 && figure) { const b = figureBox(); if (Math.abs(X) < b.w * .42 && Math.abs(Y - b.y) < b.h / 2) return 'figure'; }
-      let t = 0, rr = R;
-      for (let k = 0; k < 4; k++) { t = (-B + s * Math.sqrt(Math.max(0, B * B - A * (C0 - rr * rr)))) / A; rr = R * (1.06 - .34 * Math.min((o[1] + d[1] * t) ** 2, 1.3)); }    // same sphere as in the shader
-      const th = Math.atan2(o[0] + d[0] * t, o[2] + d[2] * t), h = o[1] + d[1] * t;
+      let best = null, bt = 1e9;
       for (let i = Math.ceil(pos - SLOTS / 2); i < pos + SLOTS / 2; i++) {
-        const u = i - pos, da = mod(th - u * STEP + Math.PI, 2 * Math.PI) - Math.PI;
-        const [w, hh] = dims(cardAt(i));
-        if (Math.abs(da * R) < w / 2 && Math.abs(h + u * VSTEP) < hh / 2) return i;
+        const u = i - pos, y = -u * VSTEP, rr = R * (1.05 - .2 * Math.min(y * y, 1.3)), q = B * B - A * (C0 - rr * rr);      // same sphere as in the shader
+        if (q < 0) continue;
+        const t = (-B + s * Math.sqrt(q)) / A, th = Math.atan2(o[0] + d[0] * t, o[2] + d[2] * t), h = o[1] + d[1] * t;
+        const da = mod(th - u * STEP + Math.PI, 2 * Math.PI) - Math.PI;
+        if (t < bt && Math.abs(da * R) < cw / 2 && Math.abs(h - y) < ch / 2) { best = i; bt = t; }
       }
+      if (best !== null) return best;
     }
     return null;
   }
 
   /* ---------- Filters ---------- */
   const filters = [...section.querySelectorAll('.filter')];
+  // phones: one button at the bottom opens the list of categories
+  const cats = section.querySelector('.home__cats'), catsBtn = cats.querySelector('.cats-btn');
+  const openCats = on => { cats.classList.toggle('is-open', on); catsBtn.setAttribute('aria-expanded', String(on)); };
+  const nameCats = b => { catsBtn.querySelector('.cats-btn__text').textContent = b.firstChild.textContent; catsBtn.querySelector('sup').textContent = b.querySelector('sup').textContent; };
+  catsBtn.addEventListener('click', () => openCats(!cats.classList.contains('is-open')));
+  document.addEventListener('pointerdown', e => { if (!cats.contains(e.target)) openCats(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cats.classList.contains('is-open')) { openCats(false); catsBtn.focus(); } });
   filters.forEach(b => {
     const pickList = () => b.dataset.filter === 'all' ? cases : cases.filter(c => c.cat === b.dataset.filter);
     b.querySelector('sup').textContent = pickList().length;
     b.setAttribute('aria-pressed', String(b.classList.contains('is-active')));
+    if (b.classList.contains('is-active')) nameCats(b);
     b.addEventListener('click', () => {
+      if (cats.classList.contains('is-open')) { openCats(false); catsBtn.focus({ preventScroll: true }); }
       if (b.classList.contains('is-active')) return;
+      nameCats(b);
       filters.forEach(o => { o.classList.toggle('is-active', o === b); o.setAttribute('aria-pressed', String(o === b)); });
       const next = pickList();
       cases.forEach(c => { c.el.hidden = !next.includes(c); });
