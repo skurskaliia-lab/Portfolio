@@ -49,14 +49,6 @@
             <li><h4>Branding</h4><p>Logo, colours, type and the rules that hold them together. An identity your team can actually use.</p></li>
           </ul>
         </section>
-        <section aria-labelledby="ov-best">
-          <h3 class="ov__label" id="ov-best">Where I work best</h3>
-          <ul class="ov__list">
-            <li><h4>Teams that test</h4><p>You launch, look at the results and try again. I like feedback that comes with numbers.</p></li>
-            <li><h4>Small teams, wide scope</h4><p>Ads one week, a landing page the next. I keep them looking like one brand.</p></li>
-            <li><h4>Launches and refreshes</h4><p>There's an idea but no system yet. I turn it into a look and a site you can grow with.</p></li>
-          </ul>
-        </section>
         <section aria-labelledby="ov-tools">
           <h3 class="ov__label" id="ov-tools">Tools</h3>
           <p class="ov__tools-text">I use AI to explore directions and make versions faster. The idea, the choice and the final polish are mine.</p>
