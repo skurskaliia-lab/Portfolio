@@ -233,18 +233,17 @@
 
   const makeFigure = () => loadImage(canvas.dataset.figure).then(im => { figure = spiral.texture(im); kick(); }, () => {});
   const setCover = (c, src) => { const old = covers.get(c); if (old) spiral.gl.deleteTexture(old.t); covers.set(c, spiral.texture(src)); };
-  const makeCover = c => setCover(c, placeholder(c, 0, portrait ? 55 / 85 : 85 / 55));
+  const makeCover = c => setCover(c, placeholder(c, 0, 85 / 55));
   const readTheme = () => {
     const s = getComputedStyle(root), m = s.getPropertyValue('--bg').trim().replace('#', '');
     bg = [0, 2, 4].map(i => parseInt(m.slice(i, i + 2), 16) / 255);
   };
+  const small = matchMedia('(max-width: 640px), (max-width: 1100px) and (orientation: portrait)');     // same as in styles.css
   const measure = () => {
     W = canvas.clientWidth; H = canvas.clientHeight; aspect = W / H;
-    const wasPortrait = portrait;
-    portrait = W <= 640;                                     // phones: upright cards
-    if (portrait) { ch = .46; cw = ch * 55 / 85; R = clamp(aspect * .72, .3, .7); }
+    portrait = small.matches;                                // phones and upright tablets: smaller cards, a wider ring that runs off the sides
+    if (portrait) { cw = clamp(aspect * .86, .36, .6); ch = cw * 55 / 85; R = clamp(aspect * 1.2, .5, .95); }
     else { cw = Math.min(.64, aspect * .42); ch = cw * 55 / 85; R = clamp(aspect * .62, .5, 1.12); }
-    if (wasPortrait !== portrait) cases.forEach(makeCover);
   };
 
   // The page itself does not scroll: wheel, swipe and keys turn the spiral, so it never ends.
@@ -398,6 +397,7 @@
   const openCats = on => { cats.classList.toggle('is-open', on); catsBtn.setAttribute('aria-expanded', String(on)); };
   const nameCats = b => { catsBtn.querySelector('.cats-btn__text').textContent = b.firstChild.textContent; catsBtn.querySelector('sup').textContent = b.querySelector('sup').textContent; };
   catsBtn.addEventListener('click', () => openCats(!cats.classList.contains('is-open')));
+  cats.querySelector('.cats-close').addEventListener('click', () => { openCats(false); catsBtn.focus({ preventScroll: true }); });
   document.addEventListener('pointerdown', e => { if (!cats.contains(e.target)) openCats(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cats.classList.contains('is-open')) { openCats(false); catsBtn.focus(); } });
   filters.forEach(b => {

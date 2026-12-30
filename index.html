@@ -96,7 +96,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:wdth,wght@25..151,400..700&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#fcfcfb">
-  <link rel="stylesheet" href="styles.css?v=202612302110">
+  <link rel="stylesheet" href="styles.css?v=202612302145">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
   <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
@@ -133,13 +133,16 @@
         <a href="contact.html" class="home__cta">Book a call <span aria-hidden="true">→</span></a>
       </section>
       <section class="home__cats" aria-label="Works">
-        <button type="button" class="cats-btn" aria-expanded="false" aria-controls="cats-list"><span class="cats-btn__text">All works</span><sup></sup><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg></button>
-        <div class="filters" id="cats-list" role="group" aria-label="Filter works">
+        <button type="button" class="cats-btn" aria-expanded="false" aria-controls="cats-list"><span class="cats-btn__text">All works</span><sup></sup><svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 1v2.4M7 4.6v1.2M7 13v-2.4M7 9.4V8.2M1 7h2.4M4.6 7h1.2M13 7h-2.4M9.4 7H8.2"/></svg></button>
+        <div class="cats-panel" id="cats-list">
+        <div class="filters" role="group" aria-label="Filter works">
           <button type="button" class="filter is-active" data-filter="all">All works<sup></sup></button>
           <button type="button" class="filter" data-filter="ads">Ad Creatives<sup></sup></button>
           <button type="button" class="filter" data-filter="social">Social Media<sup></sup></button>
           <button type="button" class="filter" data-filter="web">Websites<sup></sup></button>
           <button type="button" class="filter" data-filter="branding">Branding<sup></sup></button>
+        </div>
+          <button type="button" class="cats-close">Close</button>
         </div>
       </section>
     </div>
@@ -179,11 +182,11 @@
   </footer>
 
 
-  <script src="works3d.js?v=202612302110" defer></script>
-  <script src="menu.js?v=202612302110" defer></script>
-  <script src="overlay.js?v=202612302110" defer></script>
-  <script src="contact.js?v=202612302110" defer></script>
-  <script src="preloader.js?v=202612302110" defer></script>
-  <script src="fade.js?v=202612302110" defer></script>
+  <script src="works3d.js?v=202612302145" defer></script>
+  <script src="menu.js?v=202612302145" defer></script>
+  <script src="overlay.js?v=202612302145" defer></script>
+  <script src="contact.js?v=202612302145" defer></script>
+  <script src="preloader.js?v=202612302145" defer></script>
+  <script src="fade.js?v=202612302145" defer></script>
 </body>
 </html>
