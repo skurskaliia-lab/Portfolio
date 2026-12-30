@@ -174,8 +174,9 @@
   const STEP = 80 * Math.PI / 180;     // angle between neighbours
   const VSTEP = .19;                   // height between neighbours (half the screen = 1)
   const CAM = 4;                       // camera distance
+  const FOLD = 1;                      // the short fold at the top and bottom edge of the screen (0 = off)
   const spiral = createGL(canvas, `
-    in vec2 uv; out vec2 v; out float depth; out float facing;
+    in vec2 uv; out vec2 v; out float bend; out float depth; out float facing;
     uniform vec2 size; uniform float R, ang, y, aspect, flat_, bulge;
     void main(){
       v = vec2(uv.x, 1. - uv.y);
@@ -193,18 +194,29 @@
       vec3 N = vec3(sin(a), 0., cos(a));
       facing = dot(N, vec3(0., 0., ${CAM}.) - P);
       float w = ${CAM}. - P.z;
+      // a card keeps its shape until the last strip of the screen; there the surface curls outwards like the mouth of a horn
+      float t = flat_ > .5 ? 0. : clamp((abs(P.y) * ${CAM}. / w - .87) / .16, 0., 1.);
+      bend = t * float(${FOLD});
+      P.x *= 1. + .62 * (1. - sqrt(1. - .96 * bend * bend));
       gl_Position = vec4(P.x * ${CAM}. / aspect, P.y * ${CAM}., (w - 3.) * .2 * w, w);
     }`, FRAG_LIB + `
-    in vec2 v; in float depth; in float facing; out vec4 o;
+    in vec2 v; in float bend; in float depth; in float facing; out vec4 o;
     uniform vec3 bg; uniform float alpha, flat_;
     void main(){
       float cut = corners(v);
       vec2 p = v; if (flat_ < .5 && facing < 0.) p.x = 1. - p.x;     // the back of a card reads normally too
       p = cover(p);
       if (flat_ > .5) { o = texture(map, p) * alpha; return; }
-      vec3 c = texture(map, p).rgb;
+      vec3 c; float b = smoothstep(.2, 1., bend);
+      if (b > .01) {                                          // out of focus in the curl, with a slight colour split
+        float l = b * 5.5; vec2 s = vec2(.05, .11) * b, k = vec2(0., .03 * b); c = vec3(0.);
+        for (int i = 0; i < 20; i++) { float t = float(i) * 2.4; vec2 q = p + vec2(cos(t), sin(t)) * s * sqrt(float(i + 1) / 20.);
+          c += vec3(textureLod(map, q + k, l).r, textureLod(map, q, l).g, textureLod(map, q - k, l).b); }
+        c /= 20.;
+      } else c = texture(map, p).rgb;
       c = mix(c, bg, .5 * smoothstep(.25, -.7, depth));     // cards at the back sink into the page
-      float k = cut * alpha;
+      float side = smoothstep(0., .02 + .3 * b, min(v.x, 1. - v.x));                    // soft sides and a fade inside the curl
+      float k = cut * alpha * mix(1., side, b) * (1. - .75 * smoothstep(.45, 1., bend));
       if (k < .004) discard;
       o = vec4(c * k, k);
     }`);
@@ -330,22 +342,22 @@
   // Liah stands on the bottom edge of the canvas
   const figureBox = () => { const h = Math.min(1.72, aspect < 1 ? .55 + aspect * 1.55 : aspect * 1.7), w = h * (figure ? figure.ratio : .45); return { w, h, y: -1.02 + h / 2 }; };
 
-  // Faint grid behind the cards: square cells at any screen size. It follows the cards, much
-  // slower. The cursor slides the whole grid, unchanged in shape, a little the other way.
+  // Faint grid behind the cards, drawn on a very large globe: square cells in the middle, lines that
+  // bow and close up a little towards the edges of the screen. It rolls with the cards, much slower.
+  // The cursor slides the whole grid, unchanged in shape, a little the other way.
   const gridSvg = section.querySelector('.works__grid'), gridPath = gridSvg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
   function drawGrid() {
-    const S = Math.max(W * .16, H * .2);                     // side of a cell in pixels
-    const X = W / 2, Y = H / 2, q = .03 / (X * X + Y * Y), N = 24;
-    const ox = mod(pos * .3 * S, S), oy = mod(-pos * .13 * S, S);
-    const at = (x, y) => { const m = 1 + q * (x * x + y * y); return `${(X + x * m).toFixed(1)} ${(Y + y * m).toFixed(1)}`; };
-    const line = (a, b) => { let s = 'M' + at(...a); for (let k = 1; k <= N; k++) s += 'L' + at(a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N); return s; };
+    const S = Math.max(W * .115, H * .145), G = Math.hypot(W, H) * .78, step = S / G;        // cell in pixels, globe radius, cell as an angle
+    const X = W / 2, Y = H / 2, ea = Math.min(1.3, X / G * 1.75 + step), eb = Math.min(1.3, Y / G * 1.75 + step), N = 28;
+    const oa = mod(pos * .4 * step, step), ob = mod(-pos * .17 * step, step);
+    const at = (a, b) => { const x = Math.tan(a), y = Math.tan(b), k = G / Math.sqrt(x * x + y * y + 1); return `${(X + x * k).toFixed(1)} ${(Y + y * k).toFixed(1)}`; };
     let d = '';
-    const ex = X + S, ey = Y + S;                            // a cell more on every side, for the slide
-    for (let x = ox - Math.ceil(ex / S) * S; x < ex; x += S) d += line([x, -ey], [x, ey]);
-    for (let y = oy - Math.ceil(ey / S) * S; y < ey; y += S) d += line([-ex, y], [ex, y]);
+    const line = f => { for (let k = 0; k <= N; k++) d += (k ? 'L' : 'M') + f(k / N * 2 - 1); };
+    for (let a = oa - Math.ceil(ea / step) * step; a < ea; a += step) line(k => at(a, k * eb));
+    for (let b = ob - Math.ceil(eb / step) * step; b < eb; b += step) line(k => at(k * ea, b));
     gridSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     gridPath.setAttribute('d', d);
-    gridPath.setAttribute('transform', `translate(${(-mx * .22 * S).toFixed(2)} ${(-my * .22 * S).toFixed(2)})`);
+    gridPath.setAttribute('transform', `translate(${(-mx * .3 * S).toFixed(2)} ${(-my * .3 * S).toFixed(2)})`);
   }
 
   // Which card is under the pointer: shoot a ray at each card's own ring of the sphere, nearest side first
