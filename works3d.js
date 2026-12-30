@@ -622,9 +622,31 @@
     if (d) { e.preventDefault(); spin(d * PX); }
   });
 
+  // "View work" pops up beside the cursor while it rests on a card (mouse only)
+  const tag = document.createElement('div');
+  tag.className = 'view-tag'; tag.setAttribute('aria-hidden', 'true');
+  tag.innerHTML = '<span class="view-tag__icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9l1.5 1.5M15 9l-1.5 1.5M9 15l1.5-1.5M15 15l-1.5-1.5"/></svg></span><span class="view-tag__text">View work</span>';
+  document.body.append(tag);
+  let tagX = 0, tagY = 0, tagOn = false, tagRaf = 0, tagLast = 0;
+  const TAG_W = 172, TAG_H = 36;
+  function tagStep(now) {
+    tagRaf = 0;
+    const on = px !== null && typeof hover === 'number' && !whirl && !busy();
+    if (px !== null) {
+      const x = px + 18 + TAG_W > innerWidth ? px - 18 - TAG_W : px + 18, y = Math.min(py + 14, innerHeight - TAG_H - 8);
+      const k = reduce || !tagOn && on ? 1 : 1 - Math.pow(.78, clamp((now - tagLast) / 16.7, .2, 4));     // starts at the cursor, then follows it softly
+      tagX += (x - tagX) * k; tagY += (y - tagY) * k;
+      tag.style.transform = `translate3d(${tagX.toFixed(1)}px, ${tagY.toFixed(1)}px, 0)`;
+    }
+    tagLast = now;
+    if (on !== tagOn) { tagOn = on; tag.classList.toggle('is-on', on); }
+    if (on) tagRaf = requestAnimationFrame(tagStep);
+  }
+  const showTag = () => { if (!tagRaf) tagRaf = requestAnimationFrame(tagStep); };
+
   function hoverAt() {
     const h = pick(px, py);
-    if (h !== hover) { hover = h; canvas.style.cursor = h === null ? '' : 'pointer'; }
+    if (h !== hover) { hover = h; canvas.style.cursor = h === null ? '' : 'pointer'; showTag(); }
   }
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
