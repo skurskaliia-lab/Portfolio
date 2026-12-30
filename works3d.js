@@ -428,6 +428,7 @@
     const shade = $('.case__shade'), panel = $('.case__panel'), stage = $('.case__stage'), cv = $('.case__canvas'), title = $('.case__title'), text = $('.case__text'), closeBtn = $('.case__close'), nav = $('.case__nav');
     const api = { isOpen: false };
     let scene = null, items = [], cur = null, opener = null, frame = 0, y = 0, to = 0, bend = 0, busy = false, token = 0;
+    let shift = 0, slide = null, parked = false;               // the slide between two cases: offset in pixels, running move, column out of sight
 
     const setup = () => scene || (scene = createGL(cv, `
       in vec2 uv; out vec2 v; uniform vec2 size, view; uniform float top, bend;
@@ -459,15 +460,34 @@
       scene.size(); scene.clear();
       const rad = parseFloat(getComputedStyle(cv).getPropertyValue('--case-r')) || 12;
       gl.uniform2f(u.view, w, h); gl.uniform1f(u.bend, bend); gl.uniform1f(u.radius, rad);
-      if (items.length) for (let base = Math.floor(y / total) * total; base < y + h; base += total) items.forEach(it => {
+      const seen = [];                                        // what is on the stage at this scroll position, as whole images
+      if (items.length && !parked) for (let base = Math.floor(y / total) * total; base < y + h; base += total) items.forEach(it => {
         const t = base + it.top - y;
-        if (t > h || t + it.h < 0) return;
-        gl.uniform2f(u.size, col, it.h); gl.uniform1f(u.ratio, it.tex.ratio); gl.uniform1f(u.top, t);
+        if (t < h - 1 && t + it.h > 1) seen.push([it, t]);
+      });
+      if (slide) {
+        // how far the images have to travel to be fully out below (1) or above (-1) the stage
+        const away = d => seen.length ? (d > 0 ? h - Math.min(...seen.map(p => p[1])) : -Math.max(...seen.map(p => p[1] + p[0].h))) : d * h;
+        const now = performance.now(); slide.t0 ??= now;
+        const k = Math.min(1, (now - slide.t0) / slide.ms);
+        if (slide.out) shift = slide.from + (away(slide.d) - slide.from) * k * k * k;
+        else shift = away(-slide.d) * Math.pow(1 - k, 4);
+        if (k === 1) { const done = slide.done; parked = slide.out; slide = null; if (!parked) shift = 0; done(); }
+      }
+      seen.forEach(([it, t]) => {
+        if (parked || t + shift > h || t + shift + it.h < 0) return;
+        gl.uniform2f(u.size, col, it.h); gl.uniform1f(u.ratio, it.tex.ratio); gl.uniform1f(u.top, t + shift);
         scene.quad(it.tex);
       });
-      if (Math.abs(to - y) > .1 || Math.abs(bend) > .0004) run();
+      if (slide || Math.abs(to - y) > .1 || Math.abs(bend) > .0004) run();
     };
     const run = () => { if (!frame) frame = requestAnimationFrame(render); };
+    // d = 1 moves down, -1 up. Out leaves from where the column is now, in comes from the opposite side.
+    const move = (d, out) => new Promise(done => {
+      if (!scene) return done();
+      if (!out) parked = false;
+      slide = { d, out, from: shift, ms: reduce ? 1 : out ? 340 : 900, done }; run();
+    });
     const push = d => { if (!busy) { to += d; run(); } };
 
     const drop = () => { items.forEach(it => scene.gl.deleteTexture(it.tex.t)); items = []; };
@@ -477,21 +497,26 @@
       c.title.split(' ').forEach((wd, i) => { if (i) title.append(' '); const m = document.createElement('span'), s = document.createElement('span'); m.className = 'case__mask'; m.setAttribute('aria-hidden', 'true'); s.textContent = wd; m.append(s); title.append(m); });
       text.innerHTML = ''; const para = document.createElement('p'); para.textContent = c.text; text.append(para);
       cv.setAttribute('aria-label', `Images of ${c.title}`);
-      if (!scene) return;
+      if (!scene) return Promise.resolve();
       drop(); y = to = -Math.max(12, cv.clientWidth * .03); bend = 0;   // start one gap below the top edge
       if (!c.images.length) items = RATIOS.map((r, v) => ({ tex: scene.texture(placeholder(c, v, r)) }));
-      else c.images.forEach((src, i) => loadImage(src).then(im => {
+      const all = c.images.map((src, i) => loadImage(src).then(im => {
         if (my !== token) return;
         items[i] = { tex: scene.texture(im) }; run();
       }, () => {}));
       run();
+      return Promise.all(all);
     };
+    // fetch the neighbours early, so Previous and Next can start at once
+    const near = () => [1, -1].forEach(d => list[mod(list.indexOf(cur) + d, list.length)].images.forEach(src => loadImage(src).catch(() => {})));
 
     /* ----- motion ----- */
     const OUT = 'cubic-bezier(.16, 1, .3, 1)', INOUT = 'cubic-bezier(.65, 0, .25, 1)';
     const anim = (n, kf, o) => { const a = n.animate(reduce ? [{ opacity: kf[0].opacity ?? 0 }, { opacity: 1 }].slice(o.out ? 0 : undefined) : kf, { fill: 'both', ...o, out: undefined, ...(reduce ? { duration: 1, delay: 0 } : {}) }); return a; };
+    const veil = on => [title, text].forEach(n => { n.style.visibility = on ? 'hidden' : ''; });
+    const parts = () => [...title.querySelectorAll('.case__mask > span'), ...text.querySelectorAll('p')];
     const textIn = delay => {
-      [...title.querySelectorAll('.case__mask > span'), ...text.querySelectorAll('p')].forEach((s, i) => anim(s, [{ transform: 'translateY(100%)', clipPath: 'inset(0 0 100% 0)' }, { transform: 'translateY(0%)', clipPath: 'inset(0 0 0% 0)' }], { duration: 650, delay: delay + i * 35, easing: OUT }));
+      parts().forEach((s, i) => anim(s, [{ transform: 'translateY(100%)', clipPath: 'inset(0 0 100% 0)' }, { transform: 'translateY(0%)', clipPath: 'inset(0 0 0% 0)' }], { duration: 650, delay: delay + i * 35, easing: OUT }));
     };
     const imageIn = (delay, dur) => {
       anim(stage, [
@@ -511,7 +536,8 @@
       live().forEach(a => a.cancel());
       el.hidden = false; api.isOpen = true; busy = false;
       root.classList.add('case-open');
-      fill(c);
+      shift = 0; slide = null; parked = false;
+      fill(c).then(near);
       anim(shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
       anim(panel, [
         { clipPath: PANEL_SMALL, opacity: 0, filter: 'blur(10px)', offset: 0, easing: 'cubic-bezier(.3, .6, .4, 1)' },
@@ -539,6 +565,7 @@
         live().forEach(a => a.cancel());
         [title, text, closeBtn, nav, cv, stage, panel, shade].forEach(n => n.getAnimations().forEach(a => a.cancel()));
         if (scene) drop();
+        shift = 0; slide = null; parked = false;
         if (opener && opener.focus) opener.focus({ preventScroll: true });
         kick();
       }, () => {});
@@ -547,10 +574,18 @@
       if (busy || !api.isOpen) return;
       busy = true;
       const next = list[mod(list.indexOf(cur) + d, list.length)];
-      const t = reduce ? 1 : 240;
-      const outs = [title, text].map(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t, fill: 'both' }));
-      const s = stage.animate([{ clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1 }, { clipPath: 'inset(20% 30% 20% 20% round 80px)', opacity: 0 }], { duration: t, fill: 'both', easing: 'ease-in' });
-      s.finished.then(() => { outs.concat(s).forEach(a => a.cancel()); fill(next); imageIn(0, 620); textIn(80); busy = false; }, () => {});
+      const dir = -d;                                          // Previous: everything slides down; Next: up
+      const ms = reduce ? 1 : 300, outs = parts().map(n => n.animate([{ transform: 'translateY(0%)', clipPath: 'inset(0 0 0% 0)' }, { transform: 'translateY(-100%)', clipPath: 'inset(100% 0 0% 0)' }], { duration: ms, fill: 'both', easing: 'cubic-bezier(.5, 0, .9, .5)' }));
+      Promise.all([move(dir, true), ...outs.map(a => a.finished)]).then(() => {
+        cv.getAnimations().forEach(a => a.cancel());
+        const ready = fill(next), my = token; veil(true);       // the new text waits for its pictures
+        // all pictures first, so nothing jumps on the way in; a slow network does not hold it for long
+        return Promise.race([ready, new Promise(r => setTimeout(r, 1500))]).then(() => {
+          if (my !== token) return;
+          busy = false; veil(false); move(dir, false); textIn(reduce ? 0 : 120); ready.then(near);
+          if (!reduce) anim(cv, [{ filter: 'blur(14px)' }, { filter: 'blur(12px)', offset: .45 }, { filter: 'blur(0px)' }], { duration: 1050, easing: 'ease-out' });
+        });
+      }).catch(() => { busy = false; veil(false); });
     };
 
     /* ----- input ----- */
