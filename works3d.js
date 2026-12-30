@@ -227,13 +227,24 @@
   // The page itself does not scroll: wheel, swipe and keys turn the spiral, so it never ends.
   const PX = 190;                                            // scroll pixels per card
   const busy = () => popup.isOpen || root.classList.contains('menu-open') || root.classList.contains('ov-open') || root.classList.contains('has-intro') && !root.classList.contains('intro-out');
-  const spin = d => { if (busy()) return; target += d / PX; ease = .09; root.classList.add('has-spun'); kick(); };
+  const spin = d => { if (busy()) return; target += d / PX; ease = .09; if (d) dir = Math.sign(d); drift = 0; lastSpin = performance.now(); root.classList.add('has-spun'); kick(); };
   function kick() { if (!raf && spiral) raf = requestAnimationFrame(draw); }
-  let last = 0;
+  // Left alone, the scene keeps turning slowly the way it was last scrolled.
+  // It waits while the cursor rests on a card or a case is focused from the keyboard.
+  const DRIFT = .07;                                         // cards per second
+  let last = 0, drift = 0, dir = 1, lastSpin = -1e4, px = null, py = 0;
+  const drifting = () => !reduce && !busy();
   function draw(now) {
     raf = 0;
     const f = clamp((now - last) / 16.7, .2, 4); last = now;     // same speed on 60 and 120 Hz screens
     if (popup.isOpen) return;
+    if (px !== null) hoverAt();
+    if (drifting()) {
+      const wait = typeof hover === 'number' || now - lastSpin < 500 || section.querySelector('.work button:focus-visible');
+      drift += ((wait ? 0 : 1) - drift) * (1 - Math.pow(.96, f));
+      const step = DRIFT * dir * drift * f * 16.7 / 1000;
+      target += step; pos += step;
+    }
     const at = v => 1 - Math.pow(1 - v, f), k = reduce ? 1 : at(ease);
     pos += (target - pos) * k; mx += (tx - mx) * at(.06); my += (ty - my) * at(.06); fade += (fadeTo - fade) * at(.2);
     const { gl, u } = spiral, n = list.length;
@@ -263,11 +274,23 @@
       spiral.quad(tex);
     }
     if (!figureDone) drawFigure();
-    if (moving) kick();
+    drawGrid();
+    if (moving || drifting()) kick();
   }
 
   // Lia stands on the bottom edge of the canvas
   const figureBox = () => { const h = Math.min(1.72, aspect * (portrait ? 2 : 1.7)), w = h * (figure ? figure.ratio : .45); return { w, h, y: -1.02 + h / 2 }; };
+
+  // Faint lines on the far wall of the cylinder: they travel with the cards at the back
+  const gridPath = section.querySelector('.works__grid').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+  function drawGrid() {
+    const A = 12, B = 22, n = v => v.toFixed(2);             // degrees between vertical lines, units between horizontal ones
+    const a0 = mod(pos * 30 + mx * 3, A), b0 = mod(-pos * 23, B);
+    let d = '';
+    for (let i = -5; i <= 4; i++) { const x = Math.tan((i * A + a0) * Math.PI / 180) * 111; d += `M${n(x * 1.06)} -100Q${n(x * .98)} 0 ${n(x * 1.06)} 100`; }
+    for (let i = -6; i <= 5; i++) { const y = i * B + b0; d += `M-100 ${n(y * 1.16)}Q0 ${n(y * .88)} 100 ${n(y * 1.16)}`; }
+    gridPath.setAttribute('d', d);
+  }
 
   // Which card is under the pointer: shoot a ray at the cylinder, nearest side first
   function pick(cx, cy) {
@@ -499,7 +522,7 @@
   /* ---------- Start ---------- */
   const boot = () => { readTheme(); measure(); cases.forEach(c => covers.has(c) || makeCover(c)); makeFigure(); kick(); };
   boot();
-  drawGrid();
+  new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['class'] });   // go on once the menu or About closes
   // redraw the placeholder lettering once the web font has arrived
   if (document.fonts && document.fonts.load) Promise.all(['700 ultra-expanded 40px "Roboto Flex"', '500 ultra-expanded 40px "Roboto Flex"'].map(f => document.fonts.load(f))).then(() => { cases.forEach(makeCover); kick(); }, () => {});
   addEventListener('resize', () => { measure(); kick(); });
@@ -509,14 +532,6 @@
   if (!reduce) {
     pos = -5; fade = 0; ease = .035;
     if (root.classList.contains('has-intro')) { target = -5; fadeTo = 0; document.addEventListener('intro:leaving', () => { target = REST; fadeTo = 1; kick(); }, { once: true }); }
-  }
-
-  // faint lines of a room seen from the inside of the cylinder
-  function drawGrid() {
-    const g = section.querySelector('.works__grid'); let d = '';
-    for (let i = -4; i <= 4; i++) { const x = i * 21; d += `M${x * 1.06} -100Q${x * .98} 0 ${x * 1.06} 100`; }
-    for (let i = -4; i <= 4; i++) { const y = (i + .5) * 22; d += `M-100 ${y * 1.16}Q0 ${y * .88} 100 ${y * 1.16}`; }
-    g.innerHTML = `<path d="${d}"/>`;
   }
 
   /* ---------- Input ---------- */
@@ -540,14 +555,16 @@
     if (d) { e.preventDefault(); spin(d * PX); }
   });
 
+  function hoverAt() {
+    const h = pick(px, py);
+    if (h !== hover) { hover = h; canvas.style.cursor = h === null ? '' : 'pointer'; }
+  }
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     if (!reduce) { tx = (e.clientX / innerWidth * 2 - 1); ty = (e.clientY / innerHeight * 2 - 1); }
-    const h = pick(e.clientX, e.clientY);
-    if (h !== hover) { hover = h; canvas.style.cursor = h === null ? '' : 'pointer'; }
-    kick();
+    px = e.clientX; py = e.clientY; hoverAt(); kick();
   });
-  canvas.addEventListener('pointerleave', () => { tx = ty = 0; hover = null; canvas.style.cursor = ''; kick(); });
+  canvas.addEventListener('pointerleave', () => { tx = ty = 0; px = null; hover = null; canvas.style.cursor = ''; kick(); });
   canvas.addEventListener('click', e => {
     const i = pick(e.clientX, e.clientY);
     if (i === null) return;
