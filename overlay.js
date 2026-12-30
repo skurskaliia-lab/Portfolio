@@ -62,9 +62,12 @@
     if (opener && opener.focus) opener.focus({ preventScroll: true });
   };
 
-  // any link to the About page opens the panel instead (photo, hero photo, side menu)
+  // open straight away for links like index.html#about
+  if (location.hash === '#about') requestAnimationFrame(() => open());
+
+  // any #about link opens the panel instead (photo, hero photo, side menu)
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href="about.html"]');
+    const a = e.target.closest('a[href="#about"]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
     open(a);
