@@ -1598,10 +1598,10 @@ h1.ab-label { font-weight: 400; }
 .brand-name {
   position: absolute; left: calc(var(--gutter) + var(--frame)); top: 50%; translate: 0 -50%;
   margin-top: calc(var(--frame) / 2 + 4px);
-  font-size: var(--fs-title); font-weight: 500; letter-spacing: -.01em; white-space: nowrap;
-  color: var(--text); transition: color .2s;
+  font-size: var(--fs-title); white-space: nowrap;
 }
-.brand-name:hover { color: var(--text-muted); }
+/* same hover as the header links (dot + magnet from .hnav__link), but the name stays bright */
+.topbar .brand-name .hnav__link { font-size: inherit; letter-spacing: -.01em; color: var(--text); }
 .head-avatar {
   position: absolute; right: calc(var(--gutter) + var(--frame)); top: 50%; translate: 0 -50%;
   margin-top: calc(var(--frame) / 2 + 4px);
@@ -1620,7 +1620,7 @@ h1.ab-label { font-weight: 400; }
   .head-avatar { right: calc(var(--frame) + 60px); width: 36px; height: 36px; margin-top: 0; top: calc(var(--frame) + 24px); }
   .brand-name { margin-top: 0; top: calc(var(--frame) + 24px); }
 }
-@media (hover: none), (pointer: coarse) { .head-avatar:hover { scale: 1; } .brand-name:hover { color: var(--text); } }
+@media (hover: none), (pointer: coarse) { .head-avatar:hover { scale: 1; } }
 
 /* Home intro: empty page, the photo grows from a dot, letters bounce in */
 html.has-intro .preloader[data-intro="name"] {
@@ -1654,21 +1654,3 @@ html.intro-out .preloader[data-intro="name"] { transform: none; opacity: 0; }
 html.has-intro:not(.intro-out) .topbar .brand-name,
 html.has-intro:not(.intro-out) .topbar .head-avatar { opacity: 0; }
 
-/* ---------- Works: typed comment on hover (comment.js) ---------- */
-.work { position: relative; }
-.work-note {
-  position: absolute; left: -18px; z-index: 3;
-  display: flex; align-items: center; gap: 16px;
-  max-width: min(440px, 90%); padding: 16px 24px 16px 16px;
-  border-radius: var(--r-lg, 22px);
-  background: var(--surface); color: var(--text);
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .45), 0 0 0 1px var(--line);
-  pointer-events: none;
-  opacity: 0; translate: 0 10px; scale: .96; transform-origin: 0 100%;
-  transition: opacity .25s ease, translate .4s cubic-bezier(.3, 1.4, .5, 1), scale .4s cubic-bezier(.3, 1.4, .5, 1);
-}
-.work.has-note .work-note { opacity: 1; translate: 0 0; scale: 1; }
-.work-note img { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
-.work-note__text { font-size: var(--fs-body); font-weight: 400; line-height: 1.5; }
-.work-note__rest { visibility: hidden; }
-html[data-theme="light"] .work-note { background: #fff; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .18), 0 0 0 1px rgba(0, 0, 0, .06); }

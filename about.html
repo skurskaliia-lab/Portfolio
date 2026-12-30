@@ -37,7 +37,7 @@
   <meta name="theme-color" content="#1a1b1e">
   <script>/* theme before first paint: saved choice, dark by default */
     (function(d){var t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(e){}d.dataset.theme=t})(document.documentElement);</script>
-  <link rel="stylesheet" href="styles.css?v=202612301336">
+  <link rel="stylesheet" href="styles.css?v=202612301345">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
   <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
@@ -47,7 +47,7 @@
   <div class="preloader" data-intro="About" aria-hidden="true"><span class="preloader__word"></span><div class="preloader__curve"></div></div>
 
   <header class="topbar">
-    <a href="index.html" class="brand-name">Lia Skurska</a>
+    <div class="brand-name"><a href="index.html" class="hnav__link">Lia Skurska</a></div>
     <nav class="hnav" aria-label="Main">
       <a href="index.html#works" class="hnav__link">Works</a>
       <a href="about.html" class="hnav__link">About</a>
@@ -112,11 +112,11 @@
     <p>© 2026 Lia Skurska</p>
     <a href="index.html#top">Back to home ↑</a>
   </footer>
-  <script src="about.js?v=202612301336"></script>
-  <script src="ptr.js?v=202612301336" defer></script>
-  <script src="menu.js?v=202612301336" defer></script>
-  <script src="theme.js?v=202612301336" defer></script>
-  <script src="preloader.js?v=202612301336" defer></script>
-  <script src="fade.js?v=202612301336" defer></script>
+  <script src="about.js?v=202612301345"></script>
+  <script src="ptr.js?v=202612301345" defer></script>
+  <script src="menu.js?v=202612301345" defer></script>
+  <script src="theme.js?v=202612301345" defer></script>
+  <script src="preloader.js?v=202612301345" defer></script>
+  <script src="fade.js?v=202612301345" defer></script>
 </body>
 </html>

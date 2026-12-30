@@ -97,7 +97,7 @@
   <meta name="theme-color" content="#1a1b1e">
   <script>/* theme before first paint: saved choice, dark by default */
     (function(d){var t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(e){}d.dataset.theme=t})(document.documentElement);</script>
-  <link rel="stylesheet" href="styles.css?v=202612301336">
+  <link rel="stylesheet" href="styles.css?v=202612301345">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
   <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
@@ -111,7 +111,7 @@
   -->
 
   <header class="topbar">
-    <a href="#top" class="brand-name">Lia Skurska</a>
+    <div class="brand-name"><a href="#top" class="hnav__link">Lia Skurska</a></div>
     <nav class="hnav" aria-label="Main">
       <a href="index.html#works" class="hnav__link">Works</a>
       <a href="about.html" class="hnav__link">About</a>
@@ -174,47 +174,47 @@
       <!-- PLACEHOLDER WORKS: replace titles, categories and the .work__art blocks with your images -->
       <div class="works__viewport">
         <ol class="works__track" data-placeholder>
-          <li class="work" data-cat="landing" data-comment="A launch page with one job: get people to sign up. It did." data-placeholder>
+          <li class="work" data-cat="landing">
             <h3 class="work__title">Project One</h3>
             <a href="#" class="work__media"><div class="work__art art-1"><span>Landing<br>Page</span></div></a>
             <p class="work__meta"><span class="work__idx">01</span><span class="work__cat">Category <b>Landing page</b></span></p>
           </li>
-          <li class="work" data-cat="ecommerce" data-comment="We cut the checkout down to two steps. The sales numbers noticed." data-placeholder>
+          <li class="work" data-cat="ecommerce">
             <h3 class="work__title">Project Two</h3>
             <a href="#" class="work__media"><div class="work__art art-2"><span>Online<br>Store</span></div></a>
             <p class="work__meta"><span class="work__idx">02</span><span class="work__cat">Category <b>E-commerce</b></span></p>
           </li>
-          <li class="work" data-cat="portfolio" data-comment="A photographer's portfolio. My job was to stay out of the photos' way." data-placeholder>
+          <li class="work" data-cat="portfolio">
             <h3 class="work__title">Project Three</h3>
             <a href="#" class="work__media"><div class="work__art art-3"><span>Portfolio<br>Site</span></div></a>
             <p class="work__meta"><span class="work__idx">03</span><span class="work__cat">Category <b>Portfolio</b></span></p>
           </li>
-          <li class="work" data-cat="landing" data-comment="Built in three weeks for launch day. Tight, but a lot of fun." data-placeholder>
+          <li class="work" data-cat="landing">
             <h3 class="work__title">Project Four</h3>
             <a href="#" class="work__media"><div class="work__art art-4"><span>Product<br>Launch</span></div></a>
             <p class="work__meta"><span class="work__idx">04</span><span class="work__cat">Category <b>Landing page</b></span></p>
           </li>
-          <li class="work" data-cat="ecommerce" data-comment="Same shop, same products, a much clearer story." data-placeholder>
+          <li class="work" data-cat="ecommerce">
             <h3 class="work__title">Project Five</h3>
             <a href="#" class="work__media"><div class="work__art art-5"><span>Shop<br>Redesign</span></div></a>
             <p class="work__meta"><span class="work__idx">05</span><span class="work__cat">Category <b>E-commerce</b></span></p>
           </li>
-          <li class="work" data-cat="portfolio" data-comment="For a creator who wanted a site that feels like her, not a template." data-placeholder>
+          <li class="work" data-cat="portfolio">
             <h3 class="work__title">Project Six</h3>
             <a href="#" class="work__media"><div class="work__art art-6"><span>Creator<br>Portfolio</span></div></a>
             <p class="work__meta"><span class="work__idx">06</span><span class="work__cat">Category <b>Portfolio</b></span></p>
           </li>
-          <li class="work" data-cat="landing" data-comment="An event page with a countdown everyone kept refreshing." data-placeholder>
+          <li class="work" data-cat="landing">
             <h3 class="work__title">Project Seven</h3>
             <a href="#" class="work__media"><div class="work__art art-7"><span>Event<br>Page</span></div></a>
             <p class="work__meta"><span class="work__idx">07</span><span class="work__cat">Category <b>Landing page</b></span></p>
           </li>
-          <li class="work" data-cat="branding" data-comment="A full identity from scratch: logo, colours, type, the lot." data-placeholder>
+          <li class="work" data-cat="branding">
             <h3 class="work__title">Project Eight</h3>
             <a href="#" class="work__media"><div class="work__art art-8"><span>Visual<br>Identity</span></div></a>
             <p class="work__meta"><span class="work__idx">08</span><span class="work__cat">Category <b>Branding</b></span></p>
           </li>
-          <li class="work" data-cat="branding" data-comment="A logo and a brand book, so the team never has to guess again." data-placeholder>
+          <li class="work" data-cat="branding">
             <h3 class="work__title">Project Nine</h3>
             <a href="#" class="work__media"><div class="work__art art-9"><span>Logo &amp;<br>Brand Book</span></div></a>
             <p class="work__meta"><span class="work__idx">09</span><span class="work__cat">Category <b>Branding</b></span></p>
@@ -227,12 +227,11 @@
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=202612301336"></script>
-  <script src="ptr.js?v=202612301336" defer></script>
-  <script src="menu.js?v=202612301336" defer></script>
-  <script src="theme.js?v=202612301336" defer></script>
-  <script src="comment.js?v=202612301336" defer></script>
-  <script src="preloader.js?v=202612301336" defer></script>
-  <script src="fade.js?v=202612301336" defer></script>
+  <script src="main.js?v=202612301345"></script>
+  <script src="ptr.js?v=202612301345" defer></script>
+  <script src="menu.js?v=202612301345" defer></script>
+  <script src="theme.js?v=202612301345" defer></script>
+  <script src="preloader.js?v=202612301345" defer></script>
+  <script src="fade.js?v=202612301345" defer></script>
 </body>
 </html>
