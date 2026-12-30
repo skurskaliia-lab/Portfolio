@@ -1599,7 +1599,7 @@ html.intro-out .preloader__gif { opacity: 0; transition-duration: .3s; }
 @media (max-width: 640px) { .preloader__gif { width: 72px; } }
 
 /* =====================================================================
-   Home: one screen, cases spin around Lia (works3d.js). Composition after 6g-studio.com
+   Home: one screen, cases spin around Liah (works3d.js). Composition after 6g-studio.com
    ===================================================================== */
 :root { --font-wide: "Roboto Flex", "Roboto", system-ui, sans-serif; --edge: calc(var(--frame) + clamp(16px, 2vw, 36px)); }
 html.is-home, html.is-home body { height: 100%; overflow: hidden; }

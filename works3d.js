@@ -1,4 +1,4 @@
-// Home: a 3D spiral of case cards around Lia's photo. Wheel, swipe or arrow keys spin it, endlessly;
+// Home: a 3D spiral of case cards around Liah's photo. Wheel, swipe or arrow keys spin it, endlessly;
 // plus the case popup (window that grows out of the centre, images that bend while scrolling).
 //
 // Cases live in index.html as <li class="work">. To use real pictures add
@@ -200,7 +200,7 @@
 
   const covers = new Map(); let figure = null;
   let W = 1, H = 1, aspect = 1, R = 1, cw = .6, ch = .39, portrait = false;
-  const REST = -.5;                                          // at rest two cards stand on both sides of Lia
+  const REST = -.5;                                          // at rest two cards stand on both sides of Liah
   let target = REST, pos = REST, ease = .09, fade = 1, fadeTo = 1;
   let tx = 0, ty = 0, mx = 0, my = 0, hover = null, raf = 0, bg = [0, 0, 0];
   const grow = new Map();
@@ -278,17 +278,17 @@
     if (moving || drifting()) kick();
   }
 
-  // Lia stands on the bottom edge of the canvas
+  // Liah stands on the bottom edge of the canvas
   const figureBox = () => { const h = Math.min(1.72, aspect * (portrait ? 2 : 1.7)), w = h * (figure ? figure.ratio : .45); return { w, h, y: -1.02 + h / 2 }; };
 
-  // Faint lines on the far wall of the cylinder: they travel with the cards at the back
+  // Faint lines on the far wall of the cylinder: they follow the cards, about six times slower
   const gridPath = section.querySelector('.works__grid').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
   function drawGrid() {
-    const A = 12, B = 22, n = v => v.toFixed(2);             // degrees between vertical lines, units between horizontal ones
-    const a0 = mod(pos * 30 + mx * 3, A), b0 = mod(-pos * 23, B);
+    const A = 16, B = 30, n = v => v.toFixed(2);             // degrees between vertical lines, units between horizontal ones
+    const a0 = mod(pos * 5 + mx * 3, A), b0 = mod(-pos * 4, B);
     let d = '';
-    for (let i = -5; i <= 4; i++) { const x = Math.tan((i * A + a0) * Math.PI / 180) * 111; d += `M${n(x * 1.06)} -100Q${n(x * .98)} 0 ${n(x * 1.06)} 100`; }
-    for (let i = -6; i <= 5; i++) { const y = i * B + b0; d += `M-100 ${n(y * 1.16)}Q0 ${n(y * .88)} 100 ${n(y * 1.16)}`; }
+    for (let i = -4; i <= 3; i++) { const x = Math.tan((i * A + a0) * Math.PI / 180) * 111; d += `M${n(x * 1.06)} -100Q${n(x * .98)} 0 ${n(x * 1.06)} 100`; }
+    for (let i = -5; i <= 4; i++) { const y = i * B + b0; d += `M-100 ${n(y * 1.16)}Q0 ${n(y * .88)} 100 ${n(y * 1.16)}`; }
     gridPath.setAttribute('d', d);
   }
 
