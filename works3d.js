@@ -196,7 +196,7 @@
       // a card keeps its shape until the last strip of the screen; there the surface curls outwards like the mouth of a horn
       float t = flat_ > .5 ? 0. : clamp((abs(P.y) * ${CAM}. / w - .87) / .16, 0., 1.);
       bend = t * float(${FOLD});
-      P.x *= 1. + .62 * (1. - sqrt(1. - .96 * bend * bend));
+      P.x *= 1. + .4 * (1. - sqrt(1. - .96 * bend * bend));
       gl_Position = vec4(P.x * ${CAM}. / aspect, P.y * ${CAM}., (w - 3.) * .2 * w, w);
     }`, FRAG_LIB + `
     in vec2 v; in float bend; in float depth; in float facing; out vec4 o;
@@ -206,16 +206,15 @@
       vec2 p = v; if (flat_ < .5 && facing < 0.) p.x = 1. - p.x;     // the back of a card reads normally too
       p = cover(p);
       if (flat_ > .5) { o = texture(map, p) * alpha; return; }
-      vec3 c; float b = smoothstep(.2, 1., bend);
-      if (b > .01) {                                          // out of focus in the curl, with a slight colour split
-        float l = b * 5.5; vec2 s = vec2(.05, .11) * b, k = vec2(0., .03 * b); c = vec3(0.);
+      vec3 c = texture(map, p).rgb; float b = smoothstep(.2, 1., bend);     // read before the branch, or a hairline shows where it starts
+      if (b > 0.) {                                          // out of focus in the curl, with a slight colour split
+        float l = b * 4.2; vec2 s = vec2(.035, .08) * b, k = vec2(0., .02 * b); vec3 f = vec3(0.);
         for (int i = 0; i < 20; i++) { float t = float(i) * 2.4; vec2 q = p + vec2(cos(t), sin(t)) * s * sqrt(float(i + 1) / 20.);
-          c += vec3(textureLod(map, q + k, l).r, textureLod(map, q, l).g, textureLod(map, q - k, l).b); }
-        c /= 20.;
-      } else c = texture(map, p).rgb;
+          f += vec3(textureLod(map, q + k, l).r, textureLod(map, q, l).g, textureLod(map, q - k, l).b); }
+        c = mix(c, f / 20., smoothstep(0., .15, b));
+      }
       c = mix(c, bg, .5 * smoothstep(.25, -.7, depth));     // cards at the back sink into the page
-      float side = smoothstep(0., .02 + .3 * b, min(v.x, 1. - v.x));                    // soft sides and a fade inside the curl
-      float k = cut * alpha * mix(1., side, b) * (1. - .75 * smoothstep(.45, 1., bend));
+      float k = cut * alpha;                                // cards stay solid right to the edge of the screen
       if (k < .004) discard;
       o = vec4(c * k, k);
     }`);
