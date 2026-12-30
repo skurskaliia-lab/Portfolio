@@ -17,7 +17,6 @@
   const SOCIALS = [
     ['LinkedIn', 'https://www.linkedin.com/in/liia-skurska-82a101236'],
     ['Dribbble', 'https://dribbble.com/LiiaSkurska'],
-    ['Instagram', '#'],
     ['Signal', 'https://signal.me/#p/+420601350440'],
   ];
 
