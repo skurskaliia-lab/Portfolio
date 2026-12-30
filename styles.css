@@ -1739,3 +1739,14 @@ html.ov-open .ov__inner > :nth-child(7) { transition-delay: .77s; }
 @media (prefers-reduced-motion: reduce) {
   .ov__panel, .ov__inner > * { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
+
+/* ---------- Works cards: business-card proportions (85 x 55 mm) ---------- */
+/* the card keeps the exact ratio; its width shrinks if the screen is too short */
+:root { --card-w: min(56vw, 840px, (100svh - var(--nav-h) - 240px) * 85 / 55); }
+.work__art { aspect-ratio: 85 / 55; max-height: none; }
+@media (max-width: 1024px) { :root { --card-w: min(72vw, (100svh - var(--nav-h) - 240px) * 85 / 55); } }
+/* phones: the same card standing upright (55 x 85) */
+@media (max-width: 640px) {
+  :root { --card-w: min(80vw, (100svh - var(--nav-h) - 220px) * 55 / 85); }
+  .work__art { aspect-ratio: 55 / 85; max-height: none; }
+}
