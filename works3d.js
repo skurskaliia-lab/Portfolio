@@ -242,7 +242,7 @@
     const wasPortrait = portrait;
     portrait = W <= 640;                                     // phones: upright cards
     if (portrait) { ch = .46; cw = ch * 55 / 85; R = clamp(aspect * .72, .3, .7); }
-    else { cw = Math.min(.6, aspect * .42); ch = cw * 55 / 85; R = clamp(aspect * .56, .5, 1.02); }
+    else { cw = Math.min(.64, aspect * .42); ch = cw * 55 / 85; R = clamp(aspect * .62, .5, 1.12); }
     if (wasPortrait !== portrait) cases.forEach(makeCover);
   };
 
@@ -339,7 +339,7 @@
   }
 
   // Liah stands on the bottom edge of the canvas
-  const figureBox = () => { const h = Math.min(1.72, aspect * (portrait ? 2 : 1.7)), w = h * (figure ? figure.ratio : .45); return { w, h, y: -1.02 + h / 2 }; };
+  const figureBox = () => { const h = Math.min(1.72, aspect < 1 ? .55 + aspect * 1.55 : aspect * 1.7), w = h * (figure ? figure.ratio : .45); return { w, h, y: -1.02 + h / 2 }; };
 
   // Faint grid behind the cards: square cells at any screen size. It follows the cards,
   // much slower, and bows very slightly towards the edges like the far wall of a room.
@@ -594,7 +594,6 @@
   // redraw the placeholder lettering once the web font has arrived
   if (document.fonts && document.fonts.load) Promise.all(['700 ultra-expanded 40px "Roboto Flex"', '500 ultra-expanded 40px "Roboto Flex"'].map(f => document.fonts.load(f))).then(() => { cases.forEach(makeCover); kick(); }, () => {});
   addEventListener('resize', () => { measure(); kick(); });
-  new MutationObserver(() => { readTheme(); kick(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   // the cards whirl in when the page appears
   if (!reduce) {

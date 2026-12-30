@@ -1,7 +1,7 @@
 // Header + side menu.
 // The header shows the links on the right; once the page scrolls, the header slides away
 // and a round menu button pops in. The button opens a side panel with the same links,
-// the socials and the theme toggle. On phones the button is always there.
+// and the socials. On phones the button is always there.
 (() => {
   const root = document.documentElement;
   const header = document.querySelector('.topbar');
@@ -54,16 +54,6 @@
         </div>
       </div>
     </nav>`;
-  // a copy of the theme toggle lives in the panel foot, so the theme can be switched from the menu too
-  const tt = header.querySelector('.theme-toggle');
-  if (tt) {
-    const copy = tt.cloneNode(true);
-    copy.classList.add('side-menu__theme');
-    const wrap = document.createElement('div');
-    wrap.innerHTML = '<p class="side-menu__label">Theme</p>';
-    wrap.appendChild(copy);
-    menu.querySelector('.side-menu__foot').appendChild(wrap);
-  }
   document.body.append(menu, btn);
 
   const panel = menu.querySelector('.side-menu__panel');
@@ -93,16 +83,4 @@
   addEventListener('scroll', check, { passive: true });
   check();
 
-  // header links lean toward the cursor a little (mouse only)
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const magnet = (el, pull) => {
-      el.addEventListener('pointermove', e => {
-        const r = el.getBoundingClientRect();
-        el.style.translate = `${((e.clientX - r.left - r.width / 2) * pull).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * pull).toFixed(1)}px`;
-      });
-      el.addEventListener('pointerleave', () => { el.style.translate = ''; });
-    };
-    header.querySelectorAll('.hnav__link').forEach(a => magnet(a, .3));
-    magnet(btn, .25);
-  }
 })();
