@@ -346,7 +346,7 @@
   // The cursor slides the whole grid, unchanged in shape, a little the other way.
   const gridSvg = section.querySelector('.works__grid'), gridPath = gridSvg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
   function drawGrid() {
-    const S = Math.max(W * .115, H * .145), G = Math.hypot(W, H) * .78, step = S / G;        // cell in pixels, globe radius, cell as an angle
+    const S = Math.max(W * .115, H * .145), G = Math.hypot(W, H) * .95, step = S / G;        // cell in pixels, globe radius, cell as an angle
     const X = W / 2, Y = H / 2, ea = Math.min(1.3, X / G * 1.75 + step), eb = Math.min(1.3, Y / G * 1.75 + step), N = 28;
     const oa = mod(pos * .4 * step, step), ob = mod(-pos * .17 * step, step);
     const at = (a, b) => { const x = Math.tan(a), y = Math.tan(b), k = G / Math.sqrt(x * x + y * y + 1); return `${(X + x * k).toFixed(1)} ${(Y + y * k).toFixed(1)}`; };
