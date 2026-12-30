@@ -35,6 +35,9 @@
     ['#ffd23f', '#f29f05', '#231a00'], ['#18b67b', '#0a5c3d', '#e8fff5'],
     ['#f5b8d0', '#d76a9b', '#2a0a18'], ['#c9b8ff', '#6b4fd8', '#140a33'],
     ['#35302a', '#0c0a08', '#e9e4d8'], ['#9fe0ff', '#2c8fd1', '#04243a'],
+    ['#ff8f1f', '#c94f00', '#2a1000'], ['#d8f26e', '#93b81c', '#182000'], ['#7a1f3d', '#3a0a1b', '#ffe3ec'],
+    ['#12b5c9', '#066172', '#e4fbff'], ['#ffc9ad', '#f0876a', '#35110a'], ['#1f3b73', '#0a1735', '#e3ebff'],
+    ['#b9c4b4', '#74856e', '#141a12'],
   ];
   const RATIOS = [85 / 55, 16 / 10, 1, 85 / 55, 4 / 5];
   function placeholder(c, v, ratio) {
@@ -246,19 +249,57 @@
   // The page itself does not scroll: wheel, swipe and keys turn the spiral, so it never ends.
   const PX = 190;                                            // scroll pixels per card
   const busy = () => popup.isOpen || root.classList.contains('menu-open') || root.classList.contains('ov-open') || root.classList.contains('has-intro') && !root.classList.contains('intro-out');
-  const spin = d => { if (busy()) return; target += d / PX; ease = .09; if (d) dir = Math.sign(d); drift = 0; lastSpin = performance.now(); root.classList.add('has-spun'); kick(); };
+  const spin = d => { if (busy() || whirl && !settle()) return; target += d / PX; ease = .09; if (d) dir = Math.sign(d); drift = 0; lastSpin = performance.now(); root.classList.add('has-spun'); kick(); };
   function kick() { if (!raf && spiral) raf = requestAnimationFrame(draw); }
   // Left alone, the scene keeps turning slowly the way it was last scrolled.
   // It waits while the cursor rests on a card or a case is focused from the keyboard.
   const DRIFT = .07;                                         // cards per second
   let last = 0, drift = 0, dir = 1, lastSpin = -1e4, px = null, py = 0;
   const drifting = () => !reduce && !busy();
+
+  // A slot is a place on the endless spiral. Its case comes from the current list,
+  // except while a new category whirls in: slots passed on the way keep their old cards.
+  let base = 0, whirl = null;
+  const held = new Map();
+  const cardAt = i => held.get(i) || list[mod(i - base, list.length)];
+  // New category: speed up like on a fast scroll, let the new cards come in from
+  // off screen at full speed, then slow down until the first one stands in front.
+  const T1 = .8, T2 = 1.8;                                   // seconds to speed up and to slow down
+  function whirlTo(next) {
+    const half = SLOTS / 2, from = pos, v0 = whirl ? whirl.v : 0;
+    const edge = dir > 0 ? Math.ceil(from + half) + 4 : Math.floor(from - half) - 4;       // first slot with a new card
+    const keep = [];
+    for (let i = dir > 0 ? Math.ceil(from - half) : Math.floor(from + half); i !== edge; i += dir) keep.push([i, cardAt(i)]);
+    held.clear(); keep.forEach(([i, c]) => held.set(i, c));
+    list = next; base = edge + dir * (half + 1);
+    const to = base + REST, D = to - from, d2 = (D - T1 * v0 / 2) / (1 + 1.5 * T1 / T2);
+    whirl = { from, to, edge, dir, v0, v: v0, d1: D - d2, d2, vm: 3 * d2 / T2, t: 0 };
+    hover = null; canvas.style.cursor = ''; fadeTo = 1; kick();
+  }
+  function whirlStep(dt) {
+    const w = whirl, t = w.t += dt, was = pos;
+    if (t < T1) {                                            // both halves meet at the same speed
+      const s = t / T1, s2 = s * s, s3 = s2 * s;
+      pos = w.from + (s3 - 2 * s2 + s) * T1 * w.v0 + (3 * s2 - 2 * s3) * w.d1 + (s3 - s2) * T1 * w.vm;
+    } else pos = w.to - w.d2 * Math.pow(1 - Math.min(1, (t - T1) / T2), 3);
+    if (dt) w.v = (pos - was) / dt;
+    target = pos;
+    if (t >= T1 + T2) { target = w.next ?? w.to; ease = .09; held.clear(); whirl = null; drift = 0; }
+  }
+  // The visitor scrolls before the whirl is over: hand over once the old cards are gone
+  function settle() {
+    const w = whirl;
+    if (w.dir > 0 ? pos - SLOTS / 2 < w.edge : pos + SLOTS / 2 > w.edge) return false;
+    target = w.next ?? w.to; held.clear(); whirl = null;
+    return true;
+  }
   function draw(now) {
     raf = 0;
     const f = clamp((now - last) / 16.7, .2, 4); last = now;     // same speed on 60 and 120 Hz screens
     if (popup.isOpen) return;
-    if (px !== null) hoverAt();
-    if (drifting()) {
+    if (whirl) whirlStep(f * 16.7 / 1000);
+    else if (px !== null) hoverAt();
+    if (!whirl && drifting()) {
       const wait = typeof hover === 'number' || now - lastSpin < 500 || section.querySelector('.work button:focus-visible');
       drift += ((wait ? 0 : 1) - drift) * (1 - Math.pow(.96, f));
       const step = DRIFT * dir * drift * f * 16.7 / 1000;
@@ -266,14 +307,14 @@
     }
     const at = v => 1 - Math.pow(1 - v, f), k = reduce ? 1 : at(ease);
     pos += (target - pos) * k; mx += (tx - mx) * at(.06); my += (ty - my) * at(.06); fade += (fadeTo - fade) * at(.2);
-    const { gl, u } = spiral, n = list.length;
+    const { gl, u } = spiral;
     spiral.size(); spiral.clear();
     gl.uniform1f(u.R, R); gl.uniform1f(u.aspect, aspect); gl.uniform2f(u.tilt, mx * .1, my * .05); gl.uniform3fv(u.bg, bg);
     const items = [];
-    for (let i = Math.ceil(pos - SLOTS / 2); i < pos + SLOTS / 2; i++) { const d = i - pos; items.push({ i, d, z: Math.cos(d * STEP), c: list[mod(i, n)] }); }
+    for (let i = Math.ceil(pos - SLOTS / 2); i < pos + SLOTS / 2; i++) { const d = i - pos; items.push({ i, d, z: Math.cos(d * STEP), c: cardAt(i) }); }
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);            // depth only sorts the folds inside one card
     items.sort((a, b) => a.z - b.z);
-    let moving = Math.abs(target - pos) > .0008 || Math.abs(tx - mx) + Math.abs(ty - my) > .002 || Math.abs(fadeTo - fade) > .004;
+    let moving = !!whirl || Math.abs(target - pos) > .0008 || Math.abs(tx - mx) + Math.abs(ty - my) > .002 || Math.abs(fadeTo - fade) > .004;
     let figureDone = false;
     const drawFigure = () => {
       figureDone = true;
@@ -300,14 +341,19 @@
   // Liah stands on the bottom edge of the canvas
   const figureBox = () => { const h = Math.min(1.72, aspect * (portrait ? 2 : 1.7)), w = h * (figure ? figure.ratio : .45); return { w, h, y: -1.02 + h / 2 }; };
 
-  // Faint lines on the far wall of the cylinder: they follow the cards, about six times slower
-  const gridPath = section.querySelector('.works__grid').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+  // Faint grid behind the cards: square cells at any screen size. It follows the cards,
+  // much slower, and bows very slightly towards the edges like the far wall of a room.
+  const gridSvg = section.querySelector('.works__grid'), gridPath = gridSvg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
   function drawGrid() {
-    const A = 16, B = 30, n = v => v.toFixed(2);             // degrees between vertical lines, units between horizontal ones
-    const a0 = mod(pos * 5 + mx * 3, A), b0 = mod(-pos * 4, B);
+    const S = Math.max(W * .16, H * .2);                     // side of a cell in pixels
+    const X = W / 2, Y = H / 2, q = .03 / (X * X + Y * Y);
+    const ox = mod((pos * .3 + mx * .18) * S, S), oy = mod(-pos * .13 * S, S);
+    const at = (x, y) => { const m = 1 + q * (x * x + y * y); return `${(X + x * m).toFixed(1)} ${(Y + y * m).toFixed(1)}`; };
+    const line = (a, b) => { let s = 'M' + at(...a); for (let k = 1; k <= 12; k++) s += 'L' + at(a[0] + (b[0] - a[0]) * k / 12, a[1] + (b[1] - a[1]) * k / 12); return s; };
     let d = '';
-    for (let i = -4; i <= 3; i++) { const x = Math.tan((i * A + a0) * Math.PI / 180) * 111; d += `M${n(x * 1.06)} -100Q${n(x * .98)} 0 ${n(x * 1.06)} 100`; }
-    for (let i = -5; i <= 4; i++) { const y = i * B + b0; d += `M-100 ${n(y * 1.16)}Q0 ${n(y * .88)} 100 ${n(y * 1.16)}`; }
+    for (let x = ox - Math.ceil(X / S + 1) * S; x < X + S; x += S) d += line([x, -Y - 2], [x, Y + 2]);
+    for (let y = oy - Math.ceil(Y / S + 1) * S; y < Y + S; y += S) d += line([-X - 2, y], [X + 2, y]);
+    gridSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     gridPath.setAttribute('d', d);
   }
 
@@ -338,10 +384,12 @@
     b.querySelector('sup').textContent = pickList().length;
     b.setAttribute('aria-pressed', String(b.classList.contains('is-active')));
     b.addEventListener('click', () => {
+      if (b.classList.contains('is-active')) return;
       filters.forEach(o => { o.classList.toggle('is-active', o === b); o.setAttribute('aria-pressed', String(o === b)); });
       const next = pickList();
-      fadeTo = 0; kick();
-      setTimeout(() => { list = next; cases.forEach(c => { c.el.hidden = !next.includes(c); }); fadeTo = 1; kick(); }, spiral && !reduce ? 260 : 0);
+      cases.forEach(c => { c.el.hidden = !next.includes(c); });
+      if (spiral && !reduce) return whirlTo(next);
+      list = next; base = 0; if (spiral) { target = pos = REST; kick(); }
     });
   });
 
@@ -531,8 +579,9 @@
     // keyboard: the focused case turns to the front
     c.btn.addEventListener('focus', () => {
       if (!spiral || !c.btn.matches(':focus-visible')) return;
-      const j = list.indexOf(c), n = list.length, now = Math.round(target);
-      let d = mod(j - now, n); if (d > n / 2) d -= n;
+      const j = list.indexOf(c), n = list.length, now = Math.round(whirl ? whirl.to : target);
+      let d = mod(j + base - now, n); if (d > n / 2) d -= n;
+      if (whirl) { whirl.next = now + d; return; }
       target = now + d; ease = .09; kick();
     });
   });
@@ -581,7 +630,7 @@
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     if (!reduce) { tx = (e.clientX / innerWidth * 2 - 1); ty = (e.clientY / innerHeight * 2 - 1); }
-    px = e.clientX; py = e.clientY; hoverAt(); kick();
+    px = e.clientX; py = e.clientY; if (!whirl) hoverAt(); kick();
   });
   canvas.addEventListener('pointerleave', () => { tx = ty = 0; px = null; hover = null; canvas.style.cursor = ''; kick(); });
   canvas.addEventListener('click', e => {
@@ -589,7 +638,7 @@
     if (i === null) return;
     hover = null; canvas.style.cursor = '';
     if (i === 'figure') { const a = document.querySelector('a[href="#about"]'); if (a) a.click(); return; }   // the photo opens About
-    popup.open(list[mod(i, list.length)]);
+    popup.open(cardAt(i));
   });
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', () => { spiral.init(); covers.clear(); figure = null; boot(); });
