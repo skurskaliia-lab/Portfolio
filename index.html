@@ -96,8 +96,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#1a1b1e">
   <script>/* theme before first paint: saved choice, dark by default */
-    (function(d){var t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(e){}d.dataset.theme=t})(document.documentElement);</script>
-  <link rel="stylesheet" href="styles.css?v=202612301352">
+    (function(d){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.dataset.theme=t})(document.documentElement);</script>
+  <link rel="stylesheet" href="styles.css?v=202612301414">
   <script>/* fade-in setup before first paint; falls back to visible if fade.js never runs */
     (function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-fade');setTimeout(function(){if(!d.classList.contains('fade-ready'))d.classList.remove('js-fade')},3000)})(document.documentElement);</script>
   <script>/* page-load intro: only the first time this page loads in a visit; skipped with reduced motion */
@@ -112,10 +112,6 @@
 
   <header class="topbar">
     <div class="brand-name"><a href="#top" class="hnav__link">Lia Skurska</a></div>
-    <nav class="hnav" aria-label="Main">
-      <a href="index.html#works" class="hnav__link">Works</a>
-      <a href="contact.html" class="hnav__link">Contact</a>
-    </nav>
     <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
       <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
@@ -226,11 +222,12 @@
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=202612301352"></script>
-  <script src="ptr.js?v=202612301352" defer></script>
-  <script src="menu.js?v=202612301352" defer></script>
-  <script src="theme.js?v=202612301352" defer></script>
-  <script src="preloader.js?v=202612301352" defer></script>
-  <script src="fade.js?v=202612301352" defer></script>
+  <script src="main.js?v=202612301414"></script>
+  <script src="ptr.js?v=202612301414" defer></script>
+  <script src="menu.js?v=202612301414" defer></script>
+  <script src="overlay.js?v=202612301414" defer></script>
+  <script src="theme.js?v=202612301414" defer></script>
+  <script src="preloader.js?v=202612301414" defer></script>
+  <script src="fade.js?v=202612301414" defer></script>
 </body>
 </html>
