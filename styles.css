@@ -1592,68 +1592,6 @@ h1.ab-label { font-weight: 400; }
 .ab-stats div:nth-child(3) { border-left: 1px solid var(--ab-line); padding-left: 24px; }
 @media (max-width: 640px) { .ab-stats div:nth-child(3) { padding-left: 12px; } }
 
-/* =====================================================================
-   Header name (left) + small photo (right); Home intro flies into them
-   ===================================================================== */
-.brand-name {
-  position: absolute; left: calc(var(--gutter) + var(--frame)); top: 50%; translate: 0 -50%;
-  margin-top: calc(var(--frame) / 2 + 4px);
-  font-size: var(--fs-title); white-space: nowrap;
-}
-/* same hover as the header links (dot + magnet from .hnav__link), but the name stays bright */
-.topbar .brand-name .hnav__link { font-size: inherit; letter-spacing: -.01em; color: var(--text); }
-.head-avatar {
-  position: absolute; right: calc(var(--gutter) + var(--frame)); top: 50%; translate: 0 -50%;
-  margin-top: calc(var(--frame) / 2 + 4px);
-  width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
-  background: var(--surface); transition: scale .35s cubic-bezier(.3, 1.6, .5, 1);
-}
-.head-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.head-avatar:hover { scale: 1.08; }
-.topbar .theme-toggle { right: calc(var(--gutter) + var(--frame) + 52px); }
-.hnav { right: calc(var(--gutter) + var(--frame) + 108px); }
-@media (max-width: 768px) {
-  .head-avatar { right: calc(var(--frame) + 72px); width: 38px; height: 38px; }
-  .brand-name { left: calc(var(--frame) + 20px); }
-}
-@media (max-width: 640px) {
-  .head-avatar { right: calc(var(--frame) + 60px); width: 36px; height: 36px; margin-top: 0; top: calc(var(--frame) + 24px); }
-  .brand-name { margin-top: 0; top: calc(var(--frame) + 24px); }
-}
-@media (hover: none), (pointer: coarse) { .head-avatar:hover { scale: 1; } }
-
-/* Home intro: empty page, the photo grows from a dot, letters bounce in */
-html.has-intro .preloader[data-intro="name"] {
-  background: var(--bg); color: var(--text);
-  transition: opacity .55s ease;
-}
-html.intro-out .preloader[data-intro="name"] { transform: none; opacity: 0; }
-.pl-stage { display: flex; flex-direction: column; align-items: center; gap: 22px; }
-.pl-avatar {
-  width: clamp(112px, 14vw, 160px); height: auto; aspect-ratio: 1; border-radius: 50%;
-  object-fit: cover; background: var(--surface);
-  scale: .04; opacity: 0;
-}
-.preloader.is-on .pl-avatar { animation: pl-grow .9s cubic-bezier(.3, 1.35, .45, 1) forwards; }
-@keyframes pl-grow { 0% { scale: .04; opacity: 1; } 100% { scale: 1; opacity: 1; } }
-.pl-name {
-  display: flex; transform-origin: 0 50%;
-  font-size: var(--fs-h2); font-weight: 500; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap;
-}
-.pl-ch { display: inline-block; opacity: 0; translate: 0 .9em; }
-.preloader.is-on .pl-ch { animation: pl-bounce .7s calc(.45s + var(--i) * 45ms) cubic-bezier(.3, 1.8, .5, 1) forwards; }
-@keyframes pl-bounce {
-  0% { opacity: 0; translate: 0 .9em; }
-  40% { opacity: 1; }
-  100% { opacity: 1; translate: 0 0; }
-}
-/* the flight: both move in one curve into the header */
-.preloader.is-flying .pl-avatar,
-.preloader.is-flying .pl-name { transition: transform .9s cubic-bezier(.7, 0, .2, 1); }
-/* the real header items stay hidden until the flying copies land on them */
-html.has-intro:not(.intro-out) .topbar .brand-name,
-html.has-intro:not(.intro-out) .topbar .head-avatar { opacity: 0; }
-
 
 /* ---------- Light theme: no frame (dark theme keeps it) ---------- */
 html[data-theme="light"] { background: var(--bg); }   /* keep --frame so nothing moves between themes */
