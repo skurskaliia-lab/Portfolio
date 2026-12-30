@@ -295,7 +295,6 @@
     }
     const at = v => 1 - Math.pow(1 - v, f), k = reduce ? 1 : at(ease);
     pos += (target - pos) * k; mx += (tx - mx) * at(.06); my += (ty - my) * at(.06); fade += (fadeTo - fade) * at(.2);
-    const near = px !== null && !reduce ? 1 : 0; swell += (near - swell) * at(.06);
     // scrolling down makes the cards convex, scrolling up concave; at rest they are slightly convex
     const speed = (pos - was) / (f * 16.7 / 1000), want = reduce ? 0 : clamp(speed / 5, -1, 1) * (speed > 0 ? .13 : .2);
     bulge += (want - bulge) * at(Math.abs(want) > Math.abs(bulge) ? .16 : .07);
@@ -306,7 +305,7 @@
     for (let i = Math.ceil(pos - SLOTS / 2); i < pos + SLOTS / 2; i++) { const d = i - pos; items.push({ i, d, z: Math.cos(d * STEP), c: cardAt(i) }); }
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);            // depth only sorts the folds inside one card
     items.sort((a, b) => a.z - b.z);
-    let moving = !!whirl || Math.abs(near - swell) > .004 || Math.abs(want - bulge) > .001 || Math.abs(target - pos) > .0008 || Math.abs(tx - mx) + Math.abs(ty - my) > .002 || Math.abs(fadeTo - fade) > .004;
+    let moving = !!whirl || Math.abs(want - bulge) > .001 || Math.abs(target - pos) > .0008 || Math.abs(tx - mx) + Math.abs(ty - my) > .002 || Math.abs(fadeTo - fade) > .004;
     let figureDone = false;
     const drawFigure = () => {
       figureDone = true;
@@ -332,24 +331,21 @@
   const figureBox = () => { const h = Math.min(1.72, aspect < 1 ? .55 + aspect * 1.55 : aspect * 1.7), w = h * (figure ? figure.ratio : .45); return { w, h, y: -1.02 + h / 2 }; };
 
   // Faint grid behind the cards: square cells at any screen size. It follows the cards, much
-  // slower. The cursor pushes the whole grid a little and swells the cells around it.
+  // slower. The cursor slides the whole grid, unchanged in shape, a little the other way.
   const gridSvg = section.querySelector('.works__grid'), gridPath = gridSvg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
-  let swell = 0;                                             // 0 no cursor .. 1 cursor over the scene
   function drawGrid() {
     const S = Math.max(W * .16, H * .2);                     // side of a cell in pixels
     const X = W / 2, Y = H / 2, q = .03 / (X * X + Y * Y), N = 24;
-    const ox = mod((pos * .3 - mx * .22) * S, S), oy = mod((-pos * .13 - my * .22) * S, S);
-    const gx = mx * X, gy = my * Y, rr = S * S * 1.6, amp = swell * .14;
-    const at = (x, y) => {
-      const m = 1 + q * (x * x + y * y), dx = x - gx, dy = y - gy, k = amp * Math.exp(-(dx * dx + dy * dy) / rr);
-      return `${(X + x * m + dx * k).toFixed(1)} ${(Y + y * m + dy * k).toFixed(1)}`;
-    };
+    const ox = mod(pos * .3 * S, S), oy = mod(-pos * .13 * S, S);
+    const at = (x, y) => { const m = 1 + q * (x * x + y * y); return `${(X + x * m).toFixed(1)} ${(Y + y * m).toFixed(1)}`; };
     const line = (a, b) => { let s = 'M' + at(...a); for (let k = 1; k <= N; k++) s += 'L' + at(a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N); return s; };
     let d = '';
-    for (let x = ox - Math.ceil(X / S + 1) * S; x < X + S; x += S) d += line([x, -Y - 2], [x, Y + 2]);
-    for (let y = oy - Math.ceil(Y / S + 1) * S; y < Y + S; y += S) d += line([-X - 2, y], [X + 2, y]);
+    const ex = X + S, ey = Y + S;                            // a cell more on every side, for the slide
+    for (let x = ox - Math.ceil(ex / S) * S; x < ex; x += S) d += line([x, -ey], [x, ey]);
+    for (let y = oy - Math.ceil(ey / S) * S; y < ey; y += S) d += line([-ex, y], [ex, y]);
     gridSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     gridPath.setAttribute('d', d);
+    gridPath.setAttribute('transform', `translate(${(-mx * .22 * S).toFixed(2)} ${(-my * .22 * S).toFixed(2)})`);
   }
 
   // Which card is under the pointer: shoot a ray at each card's own ring of the sphere, nearest side first
@@ -657,10 +653,12 @@
   }
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
-    if (!reduce) { tx = (e.clientX / innerWidth * 2 - 1); ty = (e.clientY / innerHeight * 2 - 1); }
     px = e.clientX; py = e.clientY; if (!whirl) hoverAt(); kick();
   });
-  canvas.addEventListener('pointerleave', () => { tx = ty = 0; px = null; hover = null; canvas.style.cursor = ''; kick(); });
+  // the grid follows the cursor over the whole page, links and texts included
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !reduce && !busy()) { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; kick(); } });
+  root.addEventListener('pointerleave', () => { tx = ty = 0; kick(); });
+  canvas.addEventListener('pointerleave', () => { px = null; hover = null; canvas.style.cursor = ''; kick(); });
   canvas.addEventListener('click', e => {
     const i = pick(e.clientX, e.clientY);
     if (i === null) return;
