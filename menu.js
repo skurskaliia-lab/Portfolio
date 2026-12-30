@@ -11,7 +11,7 @@
   const LINKS = [
     ['Home', 'index.html', 'index'],
     ['Works', 'index.html#works', ''],
-    ['About', 'about.html', 'about'],
+    ['About', '#about', 'about'],
     ['Contact', 'contact.html', 'contact'],
   ];
   const SOCIALS = [

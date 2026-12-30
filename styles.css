@@ -1656,7 +1656,7 @@ html.has-intro:not(.intro-out) .topbar .head-avatar { opacity: 0; }
 
 
 /* ---------- Light theme: no frame (dark theme keeps it) ---------- */
-html[data-theme="light"] { --frame: 0px; --frame-r: 0px; background: var(--bg); }
+html[data-theme="light"] { background: var(--bg); }   /* keep --frame so nothing moves between themes */
 html[data-theme="light"] body::after { display: none; }
 
 /* =====================================================================

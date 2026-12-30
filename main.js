@@ -61,7 +61,7 @@
   const pills = [...document.querySelectorAll('.socials a')];
   const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;  // phones/tablets: no cursor effects
   if (!reduce && hasMouse) {
-    const RANGE = 90, PULL = 0.32;
+    const RANGE = 90, PULL = 0.32;     // vertical lean only, so the gap between pills never changes
     window.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       pills.forEach(a => {
@@ -70,7 +70,7 @@
         const dy = e.clientY - (r.top + r.height / 2);
         const d = Math.hypot(dx, dy);
         const k = d < RANGE ? (1 - d / RANGE) * PULL : 0;
-        a.style.translate = `${(dx * k).toFixed(1)}px ${(dy * k).toFixed(1)}px`;
+        a.style.translate = `0px ${(dy * k).toFixed(1)}px`;
       });
     }, { passive: true });
   }
