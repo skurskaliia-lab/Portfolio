@@ -1412,11 +1412,16 @@ html[data-theme="light"] .ov {
 html.ov-open { overflow: hidden; }
 .ov.is-open { background: rgba(0, 0, 0, .35); }
 /* the page-load intro played upwards: the sheet rises with a curved top edge that flattens on arrival */
-.ov__sheet { position: absolute; inset: 0; background: var(--bg); translate: 0 calc(100% + 18vh); transition: translate 1s cubic-bezier(.76, 0, .24, 1); }
-.ov__curve { position: absolute; left: -10%; right: -10%; bottom: calc(100% - 1px); height: 18vh; background: inherit; border-radius: 50% 50% 0 0 / 100% 100% 0 0; transition: height 1s cubic-bezier(.76, 0, .24, 1); }
+.ov__sheet { position: absolute; inset: 0; background: var(--bg); opacity: .999;      /* not fully opaque on purpose: otherwise the browser may crop the WebGL scene behind the moving sheet */
+  translate: 0 calc(100% + 18vh); transition: translate 1s cubic-bezier(.76, 0, .24, 1); }
+.ov__curve { position: absolute; left: -10%; right: -10%; bottom: calc(100% - 1px); height: 18vh; background: inherit; border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: 50% 100%; transition: transform 1s cubic-bezier(.76, 0, .24, 1); }
 .ov { overflow: hidden; }
 .ov.is-open .ov__sheet { translate: 0 0; }
-.ov.is-open .ov__curve { height: 0; }
+.ov.is-open .ov__curve { transform: scaleY(0); }
+/* About comes from above, like the photo that opens it; Contact from below */
+#about-ov:not(.is-open) .ov__sheet { translate: 0 calc(-100% - 18vh); }
+#about-ov .ov__curve { bottom: auto; top: calc(100% - 1px); border-radius: 0 0 50% 50% / 0 0 100% 100%; transform-origin: 50% 0; }
+#about-ov:not(.is-open) .ov__inner > * { translate: 0 -24px; }
 .ov__panel { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
 .ov__close {
   position: absolute; top: calc(var(--frame) + 24px); right: calc(var(--gutter) + var(--frame)); z-index: 2;
@@ -1521,7 +1526,7 @@ body.home { position: relative; }
 .home .topbar > * { pointer-events: auto; position: static; translate: none; margin: 0; }
 .brand { font-size: 20px; font-weight: 700; line-height: 40px; white-space: nowrap; }
 .home__status { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 500; color: var(--text-muted); }
-.home .topbar > .brand { position: relative; margin-left: auto; margin-right: 54px; }      /* the photo stands to the right of the name */
+.home .topbar > .brand { position: relative; }
 .me-pic { position: absolute; z-index: 3; top: var(--edge); right: var(--edge); width: 40px; height: 40px; border-radius: 50%; }
 .me-pic img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
@@ -1592,11 +1597,10 @@ html.is-home .home .filter { background: none; }
   html.is-home { --edge: 16px; --glass: rgba(238, 238, 237, .86); }
   .home .topbar { padding: calc(var(--frame) + 14px) var(--edge) 0; align-items: flex-start; gap: 12px; }
   .home .brand { font-size: 15px; line-height: 20px; }
-  .home .topbar > .brand { margin-right: 46px; }
   .home .brand::before { content: ""; position: absolute; inset: -12px -6px; }      /* comfortable to tap */
   .me-pic { top: calc(var(--frame) + 6px); width: 36px; height: 36px; }
   .home__panel { position: static; }
-  .home__intro { left: var(--edge); top: calc(var(--frame) + 17px); bottom: auto; margin: 0; width: auto; }
+  .home__intro { left: var(--edge); top: calc(var(--frame) + 38px); bottom: auto; margin: 0; width: auto; }
   .home__title { font-size: 10px; font-weight: 600; line-height: 14px; color: var(--text-muted); }
   .home__bio { display: none; }                       /* About tells it */
   .home__cta { position: fixed; left: var(--edge); bottom: calc(var(--frame) + 12px); margin: 0; padding: 0; border: 0; font-size: 10px; line-height: 20px; }

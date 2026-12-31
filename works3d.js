@@ -252,7 +252,10 @@
   // The cursor never changes that: only the grid follows it. It waits while a case is focused from the keyboard.
   const DRIFT = .07;                                         // cards per second
   let last = 0, drift = 0, dir = 1, lastSpin = -1e4, px = null, py = 0;
-  const drifting = () => !reduce && !busy();
+  // While About or Contact slides over the scene it goes on turning; it rests once it is covered.
+  let panel = false, panelAt = -1e4;
+  const sliding = () => panel && performance.now() - panelAt < 1100;
+  const drifting = () => !reduce && (!busy() || sliding());
 
   // A slot is a place on the endless spiral. Its case comes from the current list,
   // except while a new category whirls in: slots passed on the way keep their old cards.
@@ -634,7 +637,7 @@
   /* ---------- Start ---------- */
   const boot = () => { readTheme(); measure(); cases.forEach(c => covers.has(c) || makeCover(c)); makeFigure(); kick(); };
   boot();
-  new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['class'] });   // go on once the menu or About closes
+  new MutationObserver(() => { const p = root.classList.contains('ov-open'); if (p !== panel) { panel = p; panelAt = performance.now(); } kick(); }).observe(root, { attributes: true, attributeFilter: ['class'] });   // go on once the menu or About closes
   // redraw the placeholder lettering once the web font has arrived
   if (document.fonts && document.fonts.load) Promise.all(['700 ultra-expanded 40px "Roboto Flex"', '500 ultra-expanded 40px "Roboto Flex"'].map(f => document.fonts.load(f))).then(() => { cases.forEach(makeCover); kick(); }, () => {});
   addEventListener('resize', () => { measure(); kick(); });
