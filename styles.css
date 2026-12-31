@@ -1416,7 +1416,7 @@ html.ov-open { overflow: hidden; }
   translate: 0 calc(100% + 18vh); transition: translate 1s cubic-bezier(.76, 0, .24, 1); }
 .ov__curve { position: absolute; left: -10%; right: -10%; bottom: calc(100% - 1px); height: 18vh; background: inherit; border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: 50% 100%; transition: transform 1s cubic-bezier(.76, 0, .24, 1); }
 .ov { overflow: hidden; }
-.ov.is-open .ov__sheet { translate: 0 0; }
+.ov.is-open .ov__sheet { translate: 0 0; opacity: 1; transition: translate 1s cubic-bezier(.76, 0, .24, 1), opacity 0s 1s; }
 .ov.is-open .ov__curve { transform: scaleY(0); }
 /* About comes from above, like the photo that opens it; Contact from below */
 #about-ov:not(.is-open) .ov__sheet { translate: 0 calc(-100% - 18vh); }
