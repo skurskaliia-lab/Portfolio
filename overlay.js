@@ -99,44 +99,14 @@ ${html}      </div>
         </section>
         <p class="ov__cta">Have a role or a project in mind? <a href="contact.html" class="cta">Book a call →</a></p>
 `);
+  // Contact: only an email and a phone number, with one element between them
   const contact = make('contact-ov', 'ct-title', `
-        <ul class="socials ov__socials">${SOCIALS}</ul>
-        <div class="ov__intro">
-          <img class="ov__photo" src="assets/avatar.webp" alt="Portrait of Liah Skurska" width="120" height="120" decoding="async">
-          <div>
-            <${H} class="ov__name" id="ct-title">Let's start a project</${H}>
-            <p class="ov__role">I'll reply within 3 days</p>
-          </div>
-        </div>
-        <p class="ov__big">Tell me what you're launching, who it's for and when you need it.</p>
-        <p class="ov__text">Prefer email? Write to <a class="ov__link" href="mailto:skurskaliia@gmail.com">skurskaliia@gmail.com</a></p>
-        <form class="ct-form" action="https://formspree.io/f/myewvleo" method="post" novalidate>
-          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-          <input type="hidden" name="_subject" value="New enquiry from the portfolio site">
-          <h3 class="ov__label">Your project</h3>
-          <ul class="ov__list ct-qs">
-            <li><label for="c-name">Name</label><input class="ct-q__input" id="c-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe *" required></li>
-            <li><label for="c-email">Email</label><input class="ct-q__input" id="c-email" name="email" type="email" autocomplete="email" placeholder="jane@company.com *" required></li>
-            <li role="radiogroup" aria-labelledby="c-need"><span id="c-need">What you need</span>
-              <div class="chips">
-                <label class="chip"><input type="radio" name="service" value="branding" checked><span>Branding</span></label>
-                <label class="chip"><input type="radio" name="service" value="website"><span>Website</span></label>
-                <label class="chip"><input type="radio" name="service" value="campaign"><span>Marketing campaign</span></label>
-                <label class="chip"><input type="radio" name="service" value="other"><span>Something different</span></label>
-              </div></li>
-            <li><label for="c-budget">Budget</label>
-              <select class="ct-q__input ct-q__select" id="c-budget" name="budget">
-                <option value="">Not sure yet</option><option>Under $1,000</option><option>$1,000 – $3,000</option><option>$3,000 – $6,000</option><option>$6,000+</option>
-              </select></li>
-            <li><label for="c-msg">About the project</label><textarea class="ct-q__input" id="c-msg" name="message" rows="3" placeholder="A few words about your project *" required></textarea></li>
-          </ul>
-          <div class="ct-send"><button class="ct-send__btn" type="submit">Send message <span class="ct-send__arrow" aria-hidden="true">→</span></button></div>
-          <p class="form__error ct-error" role="alert" hidden>Something went wrong. Please try again or email me directly.</p>
-          <div class="ct-done" role="status" aria-live="polite" hidden>
-            <h3 class="ct-done__title">Thanks!</h3>
-            <p>Your message just flew into my inbox. I'll get back to you as soon as possible.</p>
-          </div>
-        </form>
+        <${H} class="sr-only" id="ct-title">Contact Liah Skurska</${H}>
+        <p class="ct-way"><span class="ct-way__label">Email</span><a href="mailto:skurskaliia@gmail.com">skurskaliia@gmail.com</a></p>
+        <!-- PLACEHOLDER: the element in the middle, replace the svg -->
+        <div class="ct-object" data-placeholder aria-hidden="true"><svg viewBox="-101 -101 202 202" fill="none" stroke="currentColor">
+          <circle r="100"/><ellipse rx="72" ry="100"/><ellipse rx="38" ry="100"/><path d="M0-100V100M-100 0H100M-87-50H87M-87 50H87"/></svg></div>
+        <p class="ct-way"><span class="ct-way__label">Phone</span><a href="tel:+420601350440">+420 601 350 440</a></p>
 `);
 
   if (page) contact.open(null, true);
