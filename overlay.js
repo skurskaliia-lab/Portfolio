@@ -34,16 +34,18 @@
     ov.setAttribute('aria-labelledby', titleId);
     ov.hidden = true;
     ov.innerHTML = `
-    <div class="ov__panel">
+    <div class="ov__sheet">
+      <div class="ov__curve" aria-hidden="true"></div>
       <button class="ov__close" type="button" aria-label="Close"><span></span><span></span></button>
-      <div class="ov__inner">
-${html}      </div>
+      <div class="ov__panel"><div class="ov__inner">
+${html}      </div></div>
     </div>`;
     document.body.appendChild(ov);
     const panel = ov.querySelector('.ov__panel'), closeBtn = ov.querySelector('.ov__close');
+    const SLIDE = 1020;                                    // a little over the 1s slide in styles.css
     let hideT = 0;
     const api = { ov, opener: null };
-    const hide = () => { ov.classList.remove('is-open'); hideT = setTimeout(() => { ov.hidden = true; }, 700); };
+    const hide = () => { ov.classList.remove('is-open'); hideT = setTimeout(() => { ov.hidden = true; }, SLIDE); };
     api.open = (from, now) => {
       if (current === api) return;
       const below = current;                               // About -> Contact: the new panel slides over the old one
@@ -57,7 +59,7 @@ ${html}      </div>
       const show = () => { ov.classList.add('is-open'); root.classList.add('ov-open'); };
       if (now) { ov.classList.add('is-now'); show(); }
       else requestAnimationFrame(() => requestAnimationFrame(show));
-      if (below) setTimeout(() => { if (current !== below) { below.ov.classList.remove('is-open'); below.ov.hidden = true; } }, 720);
+      if (below) setTimeout(() => { if (current !== below) { below.ov.classList.remove('is-open'); below.ov.hidden = true; } }, SLIDE);
       if (!now) setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
     };
     api.close = () => {
